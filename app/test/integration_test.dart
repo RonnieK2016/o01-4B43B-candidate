@@ -1,0 +1,28 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:o01_flutter_feasibility/session.dart';
+import 'package:o01_flutter_feasibility/main.dart';
+import 'package:o01_feasibility/execution.dart';
+Snapshot good()=>{'status':'completed','primary':null,'cleanup':<Object>[], 'violations':<String>[], 'lines':List<String>.of(expected('probe','sqlite'))};
+void main(){
+ late Directory root;
+ setUp((){root=Directory.systemTemp.createTempSync('fa_');});
+ tearDown((){root.deleteSync(recursive:true);});
+ test('FA-T02 terminal',() async {final s=Session(root,testWorker:(_)async=>good()); final r=<Snapshot>[]; await s.run('probe','sqlite',r.add); expect(r.single['status'],'completed');expect(r.single['workspace'],'deleted');expect(s.busy,false);});
+ test('FA-T03 overlapping refusal',() async {final c=Completer<Snapshot>();final s=Session(root,testWorker:(_)=>c.future);final f=s.run('probe','sqlite',(_){});try{await expectLater(s.run('probe','sqlite',(_){}),throwsStateError);}finally{c.complete(good());await f;}});
+ for(final id in [4,5,6,14]){test('FA-T${id.toString().padLeft(2,'0')} deadline reconciliation',() async {final c=Completer<Snapshot>();final seen=Completer<void>();final r=<Snapshot>[];final s=Session(root,deadline:Duration.zero,testWorker:(_)=>c.future);final f=s.run('probe','sqlite',(v){r.add(v);if(v['status']=='unresolved')seen.complete();});await seen.future;try{expect(s.busy,true);expect(r.single['nativeStopped'],false);expect(r.single['deadlineExceeded'],true);await expectLater(s.run('probe','sqlite',(_){}),throwsStateError);}finally{if(id==6){c.completeError(StateError('delayed'));}else{c.complete(good());}await f;}expect(r.length,2);expect(r.last['status'],id==6?'failed':'completed');expect(r.last['runId'],r.first['runId']);expect(r.last['deadlineExceeded'],true);expect(s.busy,false);if(id==6)expect((r.last['primary'] as Map)['error'],contains('delayed'));});}
+ test('FA-T07 publication exception blocks',()async{final s=Session(root,testWorker:(_)async=>good());await expectLater(s.run('probe','sqlite',(_)=>throw StateError('publish')),throwsStateError);expect(s.busy,true);await expectLater(s.run('probe','sqlite',(_){}),throwsStateError);});
+ test('FA-T08 quarantine',()async{final s=Session(root,testWorker:(_)async=>good(),testFinalize:()=>throw StateError('finalize'));final r=<Snapshot>[];await s.run('probe','sqlite',r.add);expect(r.single['admissionBlocked'],true);expect(s.busy,true);await expectLater(s.run('probe','sqlite',(_){}),throwsStateError);});
+ test('FA-T09 detached publication',()async{final raw=good();final s=Session(root,testWorker:(_)async=>raw);final r=<Snapshot>[];await s.run('probe','sqlite',r.add);(raw['lines'] as List).clear();expect(r.single['lines'],isNotEmpty);expect(()=> (r.single['lines'] as List).clear(),throwsUnsupportedError);});
+ test('FA-T10 workspace',()async{final d=await initializeWorkspace(()async=>root);expect(d.existsSync(),true);expect(d.parent.path,root.path);});
+ test('FA-T11 provider failure',()async{await expectLater(initializeWorkspace(()async=>throw StateError('provider')),throwsStateError);});
+ test('FA-T12 filesystem failure',()async{File('${root.path}${Platform.pathSeparator}o01-feasibility').writeAsStringSync('block');await expectLater(initializeWorkspace(()async=>root),throwsA(isA<FileSystemException>()));});
+ test('FA-T13 JSON round trip',(){final s=Session(root);final r={'status':'failed','primary':{'error':'x','stack':'s','stage':'p'},'cleanup':[{'error':'y'}]};final decoded=jsonDecode(s.encode(r)) as Map;expect(decoded['result'],r);expect(decoded['formatVersion'],1);expect(decoded['environment'],isA<Map>());});
+ for(final id in [15,16]){testWidgets('FA-T$id widget session ownership',(tester)async{final c=Completer<Snapshot>();final s=Session(root,deadline:Duration.zero,testWorker:(_)=>c.future);final owner=SessionOwner(session:s);await tester.pumpWidget(MaterialApp(home:Harness(owner:owner)));await tester.tap(find.text('Run probe'));await tester.pump();await tester.pump(const Duration(milliseconds:1));try{expect(owner.snapshot?['status'],'unresolved');await tester.pumpWidget(const SizedBox());await tester.pumpWidget(MaterialApp(home:Harness(owner:owner)));expect(find.text('unresolved'),findsOneWidget);expect(tester.widget<ElevatedButton>(find.widgetWithText(ElevatedButton,'Run probe')).onPressed,isNull);expect(identical(owner.session,s),true);}finally{c.complete(good());await tester.pump();expect(owner.running,false);await tester.pumpWidget(const SizedBox());owner.dispose();}});}
+ testWidgets('FA-T17 clipboard success and failure',(tester)async{final owner=SessionOwner(session:Session(root));owner.snapshot=good();String? copied;bool fail=false;final messenger=TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;messenger.setMockMethodCallHandler(SystemChannels.platform,(call)async{if(call.method=='Clipboard.setData'){if(fail)throw PlatformException(code:'failure');copied=(call.arguments as Map)['text'] as String;}return null;});try{await tester.pumpWidget(MaterialApp(home:Harness(owner:owner)));await tester.tap(find.text('Copy JSON evidence'));await tester.pump();expect(jsonDecode(copied!)['result']['status'],'completed');fail=true;await tester.tap(find.text('Copy JSON evidence'));await tester.pump();expect(find.textContaining('Export failed'),findsOneWidget);}finally{messenger.setMockMethodCallHandler(SystemChannels.platform,null);await tester.pumpWidget(const SizedBox());owner.dispose();}});
+}

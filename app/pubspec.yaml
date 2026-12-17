@@ -1,0 +1,19 @@
+name: o01_flutter_feasibility
+publish_to: none
+environment:
+  sdk: '>=3.10.0 <4.0.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  o01_feasibility:
+    path: ../core
+  sqlite3: 3.6.0
+  drift: 2.32.0
+  path_provider: 2.1.5
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+hooks:
+  user_defines:
+    sqlite3:
+      source: sqlite3

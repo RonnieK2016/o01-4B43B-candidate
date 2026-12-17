@@ -1,0 +1,29 @@
+// Configuration-only inspection; no compile or assemble tasks requested.
+def expectedRoot = new File(System.getProperty("o01.appRoot")).canonicalFile
+def toolingRoot = new File(System.getProperty("o01.toolingRoot")).canonicalFile
+gradle.projectsEvaluated {
+    if (gradle.rootProject.projectDir.canonicalFile != expectedRoot) return
+    println("O01_GRADLE=" + gradle.gradleVersion)
+    println("O01_JAVA=" + System.getProperty('java.version'))
+    println("O01_JAVA_HOME=" + System.getProperty('java.home'))
+    gradle.rootProject.allprojects.each { p ->
+        def a = p.extensions.findByName('android')
+        if (a != null) {
+            def read = { obj, name -> try { obj."${name}" } catch (Exception ex) { 'UNAVAILABLE:' + ex.class.simpleName } }
+            def agp = 'UNAVAILABLE'
+            try { agp = a.class.classLoader.loadClass('com.android.Version').getField('ANDROID_GRADLE_PLUGIN_VERSION').get(null) } catch(Exception ignored) {}
+            def d = a.defaultConfig
+            println('O01_ANDROID=' + groovy.json.JsonOutput.toJson([project:p.path, directory:p.projectDir.absolutePath, agp:agp, compileSdk:read(a,'compileSdk'), minSdk:read(d,'minSdk'), targetSdk:read(d,'targetSdk'), ndkVersion:read(a,'ndkVersion'), buildTools:read(a,'buildToolsVersion'), namespace:read(a,'namespace')]))
+        }
+    }
+}
+gradle.taskGraph.whenReady { graph ->
+    def root = gradle.rootProject.projectDir.canonicalFile
+    def allowed = ['help','dependencies','buildEnvironment','projects']
+    if (root == toolingRoot) {
+        allowed += ['checkKotlinGradlePluginConfigurationErrors','compileKotlin','compileJava','compileGroovy','pluginDescriptors','processResources','classes','jar']
+    }
+    if (root != expectedRoot && root != toolingRoot) throw new GradleException('Unexpected build root: ' + root)
+    println('O01_TASK_GRAPH=' + groovy.json.JsonOutput.toJson([root:root.absolutePath,tasks:graph.allTasks*.path]))
+    if (graph.allTasks.any { !allowed.contains(it.name) }) throw new GradleException('4B.3.1 task boundary violated: ' + graph.allTasks*.path)
+}

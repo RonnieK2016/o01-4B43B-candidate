@@ -1,0 +1,6 @@
+name: o01_feasibility
+environment:
+  sdk: '>=3.10.0 <4.0.0'
+dependencies:
+  sqlite3: 3.6.0
+  drift: 2.32.0

@@ -1,0 +1,54 @@
+[
+  {
+    "path": "C:\\Users\\kateu\\AppData\\Local\\Android\\sdk\\ndk\\28.2.13676358",
+    "properties": "Pkg.Desc = Android NDK\nPkg.Revision = 28.2.13676358\nPkg.BaseRevision = 28.2.13676358\nPkg.ReleaseName = r28c\n",
+    "tools": [
+      {
+        "path": "C:\\Users\\kateu\\AppData\\Local\\Android\\sdk\\ndk\\28.2.13676358\\toolchains\\llvm\\prebuilt\\windows-x86_64\\bin\\clang.exe",
+        "sha256": "7d31c6f6fad98987b6c9d21b800afaa8b3e37f052e94aaddc941d42ff2a35579"
+      },
+      {
+        "path": "C:\\Users\\kateu\\AppData\\Local\\Android\\sdk\\ndk\\28.2.13676358\\toolchains\\llvm\\prebuilt\\windows-x86_64\\bin\\clang++.exe",
+        "sha256": "1c7792ef6df195b6af5919071a9ca7850bcb850153f02bed9c7d642e266c4ff3"
+      },
+      {
+        "path": "C:\\Users\\kateu\\AppData\\Local\\Android\\sdk\\ndk\\28.2.13676358\\toolchains\\llvm\\prebuilt\\windows-x86_64\\bin\\llvm-ar.exe",
+        "sha256": "f17d96f5f207a887e620c82afcdf2a55fd3bb1db69f50c8cd3061184d3664bc8"
+      },
+      {
+        "path": "C:\\Users\\kateu\\AppData\\Local\\Android\\sdk\\ndk\\28.2.13676358\\toolchains\\llvm\\prebuilt\\windows-x86_64\\bin\\ld.lld.exe",
+        "sha256": "3208134dfd067fb969f8d052db5da2e9e44802e239494e051113d81ce8700e83"
+      },
+      {
+        "path": "C:\\Users\\kateu\\AppData\\Local\\Android\\sdk\\ndk\\28.2.13676358\\toolchains\\llvm\\prebuilt\\windows-x86_64\\bin\\llvm-strip.exe",
+        "sha256": "2d411db64e0b45508775e9e8fd436fb6e0af814a9dfbf8aea8fc37ce436c435c"
+      }
+    ]
+  },
+  {
+    "path": "C:\\Users\\kateu\\AppData\\Local\\Android\\sdk\\ndk\\30.0.16248370",
+    "properties": "Pkg.Desc = Android NDK\nPkg.Revision = 30.0.16248370\nPkg.BaseRevision = 30.0.16248370\nPkg.ReleaseName = r30\n",
+    "tools": [
+      {
+        "path": "C:\\Users\\kateu\\AppData\\Local\\Android\\sdk\\ndk\\30.0.16248370\\toolchains\\llvm\\prebuilt\\windows-x86_64\\bin\\clang.exe",
+        "sha256": "6b7a698ccd1d5ef7375b7733f0675a166c560112961d3e5df0f275565a9201bc"
+      },
+      {
+        "path": "C:\\Users\\kateu\\AppData\\Local\\Android\\sdk\\ndk\\30.0.16248370\\toolchains\\llvm\\prebuilt\\windows-x86_64\\bin\\clang++.exe",
+        "sha256": "5a7b3226976221f6dc1464d850614403dc18e5fddcb43120640f20472c5c960c"
+      },
+      {
+        "path": "C:\\Users\\kateu\\AppData\\Local\\Android\\sdk\\ndk\\30.0.16248370\\toolchains\\llvm\\prebuilt\\windows-x86_64\\bin\\llvm-ar.exe",
+        "sha256": "9234e6efbaf6a43da39f7febab3013be141d3e428be083ad7584c2df922e621e"
+      },
+      {
+        "path": "C:\\Users\\kateu\\AppData\\Local\\Android\\sdk\\ndk\\30.0.16248370\\toolchains\\llvm\\prebuilt\\windows-x86_64\\bin\\ld.lld.exe",
+        "sha256": "b64100b407a472f831caf2789f6c09d501e2e4c876ebc772997c294be7f9f8f3"
+      },
+      {
+        "path": "C:\\Users\\kateu\\AppData\\Local\\Android\\sdk\\ndk\\30.0.16248370\\toolchains\\llvm\\prebuilt\\windows-x86_64\\bin\\llvm-strip.exe",
+        "sha256": "218dbc5dfed2ae740e46c84f039ed7f35973a0ce8832ae2f348a2cfe70af345b"
+      }
+    ]
+  }
+]

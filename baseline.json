@@ -1,0 +1,19 @@
+{
+  "sdk": {
+    "frameworkVersion": "3.50.3",
+    "dartSdkVersion": "3.14.3",
+    "frameworkRevision": "493b58a7f990b9f69491a0116208c713946ece77",
+    "engineRevision": "95122026668d749d712dbdb069255e7385e5029f",
+    "engineContentHash": "c2f14115add05f48beb96e5b5fbd13086b6e8dd7"
+  },
+  "android": {
+    "compileSdk": 36,
+    "targetSdk": 36,
+    "minSdk": 24,
+    "ndkVersion": "28.2.13676358",
+    "javaVersion": "21.0.10",
+    "buildTools": "36.0.0"
+  },
+  "lock_sha256": "944b75dce9106ae29ef9ee6f26a3cfcd9db83b5fe10836e260ab4baeb3f6ab76",
+  "reference_files": 53
+}

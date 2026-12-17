@@ -1,0 +1,1 @@
+Allow only observed tooling compilation tasks in the exact pinned Flutter Gradle included build root. Application task allowlist unchanged. Unknown roots fail closed. Record task graphs. Effective configuration collection restricted to app build. R2 not executed on Windows; further tooling tasks may require review. API 35 and CMake prerequisites remain pending.

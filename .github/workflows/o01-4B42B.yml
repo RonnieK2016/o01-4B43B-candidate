@@ -1,0 +1,42 @@
+name: O01 4B42B simulator Debug compilation
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  discovery:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Runner regression tests
+        run: |
+          python3 test-4B42A-R2.py
+          python3 test-4B42A-R3.py
+          python3 test-4B42B.py
+          python3 boundary_r3.py
+      - name: Verify Git transport before toolchain setup
+        run: |
+          python3 compile-4B42B.py --integrity-only
+          mv evidence-4B42B evidence-4B42B-preflight
+          mv o01-4B42B-evidence.zip o01-4B42B-preflight.zip
+      - name: Select approved Xcode and Flutter
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo xcode-select -s /Applications/Xcode_26.5.app/Contents/Developer
+          git clone --depth 1 --branch 3.50.3 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/flutter/bin/flutter" precache --ios
+      - name: Compile simulator Debug only
+        run: python3 compile-4B42B.py
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: o01-4B42B-evidence
+          path: |
+            o01-4B42B-evidence.zip
+            evidence-4B42B/
+            o01-4B42B-preflight.zip
+          if-no-files-found: warn

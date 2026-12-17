@@ -1,0 +1,182 @@
+[
+  {
+    "name": "sqlite3-3.6.0.tar.gz",
+    "status": "PASS",
+    "detail": "url=https://pub.dev/api/archives/sqlite3-3.6.0.tar.gz; expected=fa3fd961e83b2dca8890a7b1014ab1226831d2b5908067c0ab7f385ffb655caf; actual=fa3fd961e83b2dca8890a7b1014ab1226831d2b5908067c0ab7f385ffb655caf"
+  },
+  {
+    "name": "release.json",
+    "status": "COLLECTED",
+    "detail": "url=https://api.github.com/repos/simolus3/sqlite3.dart/releases/tags/sqlite3-3.6.0; expected=None; actual=955cf8903425be8b105f50bec3453a90ff4b10b1ba3ba0ef7d7d80aca4209880"
+  },
+  {
+    "name": "publisher:libsqlite3.arm64.android.so",
+    "status": "PASS",
+    "detail": "sha256:0c2d3bfc8c87abceb21ed72a4bb49964121c5fe1a8ef3848d83ba907d01b6161"
+  },
+  {
+    "name": "publisher:libsqlite3.x64.android.so",
+    "status": "PASS",
+    "detail": "sha256:949965f0eba976f707ae364cdcb42c342b5f0626081f8d7f0378fb7b52848772"
+  },
+  {
+    "name": "publisher:libsqlite3.arm.android.so",
+    "status": "PASS",
+    "detail": "sha256:a42fa9d0f5c006d30b000d4904bc497705191c5d7330b178618546004295bb49"
+  },
+  {
+    "name": "publisher:libsqlite3.ia32.android.so",
+    "status": "PASS",
+    "detail": "sha256:3888ba23a79904b968ad7f7cd3b3f59e856a25dcc90953b5a69ea6a4f9961f59"
+  },
+  {
+    "name": "publisher:libsqlite3.arm64.ios.dylib",
+    "status": "PASS",
+    "detail": "sha256:1cd28d9f4f2be1d855945d44b68229d2fc7a6a0db4a3fd8e88d7d7f719cd3de0"
+  },
+  {
+    "name": "publisher:libsqlite3.arm64.ios_sim.dylib",
+    "status": "PASS",
+    "detail": "sha256:1218e774869d673134b8d901dc6654bb1879f4a3682e9bdd4899e20599d21a1b"
+  },
+  {
+    "name": "publisher:libsqlite3.x64.ios_sim.dylib",
+    "status": "PASS",
+    "detail": "sha256:c41f725b587170f6f899d97710e531af7ff2f49eb757d5246b5af0b8371ced9f"
+  },
+  {
+    "name": "embedded:libsqlite3.arm64.android.so",
+    "status": "REVIEW",
+    "detail": "[{\"file\": \"lib/src/hook/asset_hashes.dart\", \"line\": 28, \"text\": \"'libsqlite3.arm64.android.so': '0c2d3bfc8c87abceb21ed72a4bb49964121c5fe1a8ef3848d83ba907d01b6161',\"}]"
+  },
+  {
+    "name": "embedded:libsqlite3.x64.android.so",
+    "status": "REVIEW",
+    "detail": "[{\"file\": \"lib/src/hook/asset_hashes.dart\", \"line\": 36, \"text\": \"'libsqlite3.x64.android.so': '949965f0eba976f707ae364cdcb42c342b5f0626081f8d7f0378fb7b52848772',\"}]"
+  },
+  {
+    "name": "embedded:libsqlite3.arm.android.so",
+    "status": "REVIEW",
+    "detail": "[{\"file\": \"lib/src/hook/asset_hashes.dart\", \"line\": 26, \"text\": \"'libsqlite3.arm.android.so': 'a42fa9d0f5c006d30b000d4904bc497705191c5d7330b178618546004295bb49',\"}]"
+  },
+  {
+    "name": "embedded:libsqlite3.ia32.android.so",
+    "status": "REVIEW",
+    "detail": "[{\"file\": \"lib/src/hook/asset_hashes.dart\", \"line\": 33, \"text\": \"'libsqlite3.ia32.android.so': '3888ba23a79904b968ad7f7cd3b3f59e856a25dcc90953b5a69ea6a4f9961f59',\"}]"
+  },
+  {
+    "name": "embedded:libsqlite3.arm64.ios.dylib",
+    "status": "REVIEW",
+    "detail": "[{\"file\": \"lib/src/hook/asset_hashes.dart\", \"line\": 29, \"text\": \"'libsqlite3.arm64.ios.dylib': '1cd28d9f4f2be1d855945d44b68229d2fc7a6a0db4a3fd8e88d7d7f719cd3de0',\"}]"
+  },
+  {
+    "name": "embedded:libsqlite3.arm64.ios_sim.dylib",
+    "status": "REVIEW",
+    "detail": "[{\"file\": \"lib/src/hook/asset_hashes.dart\", \"line\": 30, \"text\": \"'libsqlite3.arm64.ios_sim.dylib': '1218e774869d673134b8d901dc6654bb1879f4a3682e9bdd4899e20599d21a1b',\"}]"
+  },
+  {
+    "name": "embedded:libsqlite3.x64.ios_sim.dylib",
+    "status": "REVIEW",
+    "detail": "[{\"file\": \"lib/src/hook/asset_hashes.dart\", \"line\": 37, \"text\": \"'libsqlite3.x64.ios_sim.dylib': 'c41f725b587170f6f899d97710e531af7ff2f49eb757d5246b5af0b8371ced9f',\"}]"
+  },
+  {
+    "name": "libsqlite3.arm64.android.so",
+    "status": "PASS",
+    "detail": "url=https://github.com/simolus3/sqlite3.dart/releases/download/sqlite3-3.6.0/libsqlite3.arm64.android.so; expected=0c2d3bfc8c87abceb21ed72a4bb49964121c5fe1a8ef3848d83ba907d01b6161; actual=0c2d3bfc8c87abceb21ed72a4bb49964121c5fe1a8ef3848d83ba907d01b6161"
+  },
+  {
+    "name": "libsqlite3.arm64.android.so-elf",
+    "status": "BLOCKED",
+    "detail": "tool unavailable: C:\\actual\\path\\to\\llvm-readelf.exe"
+  },
+  {
+    "name": "libsqlite3.x64.android.so",
+    "status": "PASS",
+    "detail": "url=https://github.com/simolus3/sqlite3.dart/releases/download/sqlite3-3.6.0/libsqlite3.x64.android.so; expected=949965f0eba976f707ae364cdcb42c342b5f0626081f8d7f0378fb7b52848772; actual=949965f0eba976f707ae364cdcb42c342b5f0626081f8d7f0378fb7b52848772"
+  },
+  {
+    "name": "libsqlite3.x64.android.so-elf",
+    "status": "BLOCKED",
+    "detail": "tool unavailable: C:\\actual\\path\\to\\llvm-readelf.exe"
+  },
+  {
+    "name": "libsqlite3.arm.android.so",
+    "status": "PASS",
+    "detail": "url=https://github.com/simolus3/sqlite3.dart/releases/download/sqlite3-3.6.0/libsqlite3.arm.android.so; expected=a42fa9d0f5c006d30b000d4904bc497705191c5d7330b178618546004295bb49; actual=a42fa9d0f5c006d30b000d4904bc497705191c5d7330b178618546004295bb49"
+  },
+  {
+    "name": "libsqlite3.arm.android.so-elf",
+    "status": "BLOCKED",
+    "detail": "tool unavailable: C:\\actual\\path\\to\\llvm-readelf.exe"
+  },
+  {
+    "name": "libsqlite3.ia32.android.so",
+    "status": "PASS",
+    "detail": "url=https://github.com/simolus3/sqlite3.dart/releases/download/sqlite3-3.6.0/libsqlite3.ia32.android.so; expected=3888ba23a79904b968ad7f7cd3b3f59e856a25dcc90953b5a69ea6a4f9961f59; actual=3888ba23a79904b968ad7f7cd3b3f59e856a25dcc90953b5a69ea6a4f9961f59"
+  },
+  {
+    "name": "libsqlite3.ia32.android.so-elf",
+    "status": "BLOCKED",
+    "detail": "tool unavailable: C:\\actual\\path\\to\\llvm-readelf.exe"
+  },
+  {
+    "name": "libsqlite3.arm64.ios.dylib",
+    "status": "PASS",
+    "detail": "url=https://github.com/simolus3/sqlite3.dart/releases/download/sqlite3-3.6.0/libsqlite3.arm64.ios.dylib; expected=1cd28d9f4f2be1d855945d44b68229d2fc7a6a0db4a3fd8e88d7d7f719cd3de0; actual=1cd28d9f4f2be1d855945d44b68229d2fc7a6a0db4a3fd8e88d7d7f719cd3de0"
+  },
+  {
+    "name": "libsqlite3.arm64.ios.dylib-macho",
+    "status": "DEFERRED",
+    "detail": "macOS inspection required"
+  },
+  {
+    "name": "libsqlite3.arm64.ios_sim.dylib",
+    "status": "PASS",
+    "detail": "url=https://github.com/simolus3/sqlite3.dart/releases/download/sqlite3-3.6.0/libsqlite3.arm64.ios_sim.dylib; expected=1218e774869d673134b8d901dc6654bb1879f4a3682e9bdd4899e20599d21a1b; actual=1218e774869d673134b8d901dc6654bb1879f4a3682e9bdd4899e20599d21a1b"
+  },
+  {
+    "name": "libsqlite3.arm64.ios_sim.dylib-macho",
+    "status": "DEFERRED",
+    "detail": "macOS inspection required"
+  },
+  {
+    "name": "libsqlite3.x64.ios_sim.dylib",
+    "status": "PASS",
+    "detail": "url=https://github.com/simolus3/sqlite3.dart/releases/download/sqlite3-3.6.0/libsqlite3.x64.ios_sim.dylib; expected=c41f725b587170f6f899d97710e531af7ff2f49eb757d5246b5af0b8371ced9f; actual=c41f725b587170f6f899d97710e531af7ff2f49eb757d5246b5af0b8371ced9f"
+  },
+  {
+    "name": "libsqlite3.x64.ios_sim.dylib-macho",
+    "status": "DEFERRED",
+    "detail": "macOS inspection required"
+  },
+  {
+    "name": "flutter",
+    "status": "COLLECTED",
+    "detail": "exit=0; ['cmd.exe', '/d', '/c', 'C:\\\\tools\\\\flutter\\\\bin\\\\flutter.BAT', '--version', '--machine']"
+  },
+  {
+    "name": "dart",
+    "status": "COLLECTED",
+    "detail": "exit=0; ['cmd.exe', '/d', '/c', 'C:\\\\tools\\\\flutter\\\\bin\\\\dart.BAT', '--version']"
+  },
+  {
+    "name": "java",
+    "status": "COLLECTED",
+    "detail": "exit=0; ['C:\\\\Program Files\\\\Common Files\\\\Oracle\\\\Java\\\\javapath\\\\java.EXE', '-version']"
+  },
+  {
+    "name": "adb",
+    "status": "BLOCKED",
+    "detail": "tool unavailable: adb"
+  },
+  {
+    "name": "sdkmanager",
+    "status": "BLOCKED",
+    "detail": "tool unavailable: sdkmanager"
+  },
+  {
+    "name": "compatibility",
+    "status": "REVIEW",
+    "detail": "Inventory only; compare exact Flutter 3.50.3 / Dart 3.14.3 and toolchain requirements. No builds performed."
+  }
+]

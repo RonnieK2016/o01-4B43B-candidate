@@ -1,0 +1,2 @@
+# R3 traceability and scope
+GA32MH-01–06 accepted. R2 and original archives preserved. Eight unmatched mapping entries are original CLI wrappers, as reviewed in R2. R3 diff records the 14 targeted finally wrappers and security rollback wrapper; SQL and assertion expressions retained. No exhaustive audit of other internal paths claimed. EX4B-18 is a Python synthetic process deadline control, not a Dart adapter scenario or native interruption test. EX4B-13–17 are synthetic Dart controls. R3 Dart and Windows execution pending.

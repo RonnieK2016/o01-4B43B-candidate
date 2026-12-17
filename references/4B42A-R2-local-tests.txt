@@ -1,0 +1,17 @@
+test_bytes (__main__.Tests.test_bytes) ... ok
+test_empty (__main__.Tests.test_empty) ... ok
+test_file (__main__.Tests.test_file) ... ok
+test_invalid (__main__.Tests.test_invalid) ... ok
+test_manifest (__main__.Tests.test_manifest) ... ok
+test_matching (__main__.Tests.test_matching) ... ok
+test_missing (__main__.Tests.test_missing) ... ok
+test_modified (__main__.Tests.test_modified) ... ok
+test_order (__main__.Tests.test_order) ... ok
+test_required (__main__.Tests.test_required) ... ok
+test_traceback (__main__.Tests.test_traceback) ... ok
+test_wrong (__main__.Tests.test_wrong) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.010s
+
+OK

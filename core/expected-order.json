@@ -1,0 +1,95 @@
+{
+  "security": [
+    "PASS S2-01",
+    "PASS S2-02",
+    "PASS S2-03",
+    "PASS S2-04",
+    "PASS S2-05",
+    "PASS S2-06",
+    "PASS S2-07",
+    "PASS S2-08",
+    "PASS S2-09",
+    "PASS S2-10",
+    "PASS S2-11",
+    "PASS S2-12",
+    "PASS S2-13"
+  ],
+  "transaction": [
+    "PASS T2-02",
+    "PASS T2-03",
+    "PASS T2-10",
+    "PASS T2-05",
+    "PASS T2-04",
+    "PASS T2-11",
+    "PASS T2-07",
+    "PASS T2-08",
+    "PASS T2-09",
+    "PASS T2-01",
+    "PASS T2-06",
+    "PASS T2-12",
+    "PASS T2-13"
+  ],
+  "reservation": [
+    "PASS R2-01",
+    "PASS R2-02",
+    "PASS R2-03",
+    "PASS R2-04",
+    "PASS R2-05",
+    "PASS R2-06",
+    "PASS R2-07"
+  ],
+  "coordinator": [
+    "PASS C2-01",
+    "PASS C2-11",
+    "PASS C2-02",
+    "PASS C2-03",
+    "PASS C2-04",
+    "PASS C2-05",
+    "PASS C2-06",
+    "PASS C2-07",
+    "PASS C2-08",
+    "PASS C2-09",
+    "PASS C2-10",
+    "PASS C2-12",
+    "PASS C2-13"
+  ],
+  "boundary": [
+    "PASS CB2-01",
+    "PASS CB2-02",
+    "PASS CB2-03",
+    "PASS CB2-04",
+    "PASS CB2-05",
+    "PASS CB2-06",
+    "PASS CB2-07",
+    "PASS CB2-08"
+  ],
+  "cleanup": [
+    "PASS NQ-01",
+    "PASS NQ-02",
+    "PASS NQ-03",
+    "PASS NQ-04",
+    "PASS NQ-05",
+    "PASS NQ-06",
+    "PASS NQ-07"
+  ],
+  "cancellation": [
+    "PASS CU-01",
+    "PASS CU-02",
+    "PASS CU-03",
+    "PASS CU-04",
+    "PASS CU-05",
+    "PASS CU-06",
+    "PASS CU-07",
+    "PASS CU-08"
+  ],
+  "reactive": [
+    "PASS RC-01",
+    "PASS RC-02",
+    "PASS RC-03",
+    "PASS RC-04",
+    "PASS RC-05",
+    "PASS RC-06",
+    "PASS RC-07",
+    "PASS RC-08"
+  ]
+}

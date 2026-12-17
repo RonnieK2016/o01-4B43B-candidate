@@ -1,0 +1,145 @@
+python test-4B42A-R2.py
+test_bytes (__main__.Tests.test_bytes) ... ok
+test_empty (__main__.Tests.test_empty) ... ok
+test_file (__main__.Tests.test_file) ... ok
+test_invalid (__main__.Tests.test_invalid) ... ok
+test_manifest (__main__.Tests.test_manifest) ... ok
+test_matching (__main__.Tests.test_matching) ... ok
+test_missing (__main__.Tests.test_missing) ... ok
+test_modified (__main__.Tests.test_modified) ... ok
+test_order (__main__.Tests.test_order) ... ok
+test_required (__main__.Tests.test_required) ... ok
+test_traceback (__main__.Tests.test_traceback) ... ok
+test_wrong (__main__.Tests.test_wrong) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.012s
+
+OK
+
+python test-4B42A-R3.py
+test_controls (__main__.Tests.test_controls) ... ok
+test_denied_never_dispatched (__main__.Tests.test_denied_never_dispatched) ... ok
+test_exact_settings (__main__.Tests.test_exact_settings) ... ok
+test_no_descendant_claim (__main__.Tests.test_no_descendant_claim) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 2.869s
+
+OK
+
+python boundary_r3.py
+{
+  "controls": [
+    {
+      "argv": [
+        "-workspace",
+        "Runner.xcworkspace",
+        "-scheme",
+        "Runner",
+        "-configuration",
+        "Debug",
+        "-sdk",
+        "iphonesimulator",
+        "-destination",
+        "generic/platform=iOS Simulator",
+        "-showBuildSettings",
+        "ARCHS=arm64",
+        "ONLY_ACTIVE_ARCH=NO",
+        "CODE_SIGNING_ALLOWED=NO"
+      ],
+      "accepted": true,
+      "expected": true
+    },
+    {
+      "argv": [
+        "-version"
+      ],
+      "accepted": true,
+      "expected": true
+    },
+    {
+      "argv": [
+        "build"
+      ],
+      "accepted": false,
+      "expected": false
+    },
+    {
+      "argv": [
+        "archive"
+      ],
+      "accepted": false,
+      "expected": false
+    },
+    {
+      "argv": [
+        "-workspace",
+        "Runner.xcworkspace",
+        "-scheme",
+        "Runner",
+        "-configuration",
+        "Debug",
+        "-sdk",
+        "iphonesimulator",
+        "-destination",
+        "generic/platform=iOS Simulator",
+        "-showBuildSettings",
+        "ARCHS=arm64",
+        "ONLY_ACTIVE_ARCH=NO",
+        "CODE_SIGNING_ALLOWED=NO",
+        "build"
+      ],
+      "accepted": false,
+      "expected": false
+    },
+    {
+      "argv": [
+        "-workspace",
+        "Runner.xcworkspace"
+      ],
+      "accepted": false,
+      "expected": false
+    },
+    {
+      "argv": [
+        "-resolvePackageDependencies",
+        "build"
+      ],
+      "accepted": false,
+      "expected": false
+    },
+    {
+      "argv": [
+        "clean"
+      ],
+      "accepted": false,
+      "expected": false
+    },
+    {
+      "argv": [
+        "test"
+      ],
+      "accepted": false,
+      "expected": false
+    },
+    {
+      "argv": [
+        "-showBuildSettings",
+        "ACTION=build"
+      ],
+      "accepted": false,
+      "expected": false
+    }
+  ],
+  "absolute_path_outside_broker_executed": true,
+  "descendant_containment": false,
+  "experiment_authorized": false
+}
+
+python test-4B42B.py
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 0.001s
+
+OK

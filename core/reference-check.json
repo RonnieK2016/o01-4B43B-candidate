@@ -1,0 +1,14 @@
+{
+  "original_archive_exact": true,
+  "verified_extracted_sources_match": {
+    "lib/probes/boundary.dart": true,
+    "lib/probes/cancellation.dart": true,
+    "lib/probes/cleanup.dart": true,
+    "lib/probes/coordinator.dart": true,
+    "lib/probes/probe.dart": true,
+    "lib/probes/reactive.dart": true,
+    "lib/probes/reservation.dart": true,
+    "lib/probes/security.dart": true,
+    "lib/probes/transaction.dart": true
+  }
+}

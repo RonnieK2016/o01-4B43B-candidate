@@ -1,0 +1,1 @@
+Preserve observed candidate lock exactly; no dependency approval implied. One scoped deprecated import suppression for feasibility only. Strict analyzer exit policy retained. Fresh extraction required. Flutter tests not executed by preparer.

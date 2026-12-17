@@ -1,0 +1,223 @@
+--- verified/lib/probes/boundary.dart
++++ remediated/lib/probes/boundary.dart
+@@ -1,3 +1,4 @@
++import '../failures.dart';
+ import 'dart:async';
+ import 'dart:io';
+ import 'package:sqlite3/sqlite3.dart';
+@@ -76,6 +77,7 @@
+  final dir=workspace.createTempSync('o01_boundary_');final db=sqlite3.open('${dir.path}/test.sqlite');final ref=sqlite3.openInMemory();
+  for(final sql in old.schema()){db.execute(sql);ref.execute(sql);}final expected=s.snapshot(ref);ref.close();s.configure(db);db.execute('INSERT INTO reservation VALUES(1,0)');final app=p.ProbeDb(NativeDatabase.opened(db));final b=Boundary(db,app,expected);
+  Future<void> reject(Command c,Fault f,String reason) async {final before=await b._graph();try{await b._test(c,f);}on Refusal catch(e){p.check(e.reason==reason,'wrong refusal ${e.reason}');p.check(b._same(before,await b._graph()),'rollback mismatch');p.check(b._attempt==null&&b._grant==null&&!b._busy&&!b._quarantined,'cleanup');return;}throw StateError('expected refusal');}
++  FailureRecord? outerFailure;
+  try {await app.customSelect('SELECT 1').get();print('Dart ${Platform.version} OS ${Platform.operatingSystemVersion}');for(final q in ['SELECT sqlite_version(),sqlite_source_id()','PRAGMA compile_options','PRAGMA journal_mode','PRAGMA foreign_keys','PRAGMA recursive_triggers','PRAGMA synchronous','PRAGMA trusted_schema']){print('$q: ${db.select(q)}');}
+  final values=['a','b'];final command=Command(1,values);values[0]='changed';await b.submit(command);p.check((await b._graph()).any((r)=>r[4]=='a'),'plan copy');await reject(Command(2,['x']),Fault.wrongValue,'graph');print('PASS CB2-01');
+  await reject(Command(1,['extra']),Fault.none,'existing');print('PASS CB2-02');
+@@ -85,5 +87,5 @@
+  await reject(Command(2,['x']),Fault.stale,'poisoned');print('PASS CB2-06');
+  await reject(Command(2,['x']),Fault.late,'commit gate');print('PASS CB2-07');
+  await Future.wait([b.submit(Command(2,['x'])),b.submit(Command(3,['y']))]);p.check((await b._graph()).length==7,'final graph');print('PASS CB2-08');
+- }finally{await app.close();dir.deleteSync(recursive:true);}
++ } catch(e,st) { outerFailure=FailureRecord("fixture",e,st); rethrow; } finally { await finishAsync(outerFailure, () async {await app.close();dir.deleteSync(recursive:true);}, "fixture cleanup"); }
+ }
+--- verified/lib/probes/cancellation.dart
++++ remediated/lib/probes/cancellation.dart
+@@ -1,3 +1,4 @@
++import '../failures.dart';
+ import 'dart:async';
+ import 'dart:io';
+ import 'package:sqlite3/sqlite3.dart';
+@@ -71,6 +72,7 @@
+  void absent(int id){for(final t in ['revision','child','receipt']){final col=t=='receipt'?'operation':'id';p.check(observer.select('SELECT * FROM $t WHERE $col=?',[id]).isEmpty,'persisted $t');}}
+  void present(int id,String value){p.check(observer.select('SELECT * FROM receipt WHERE operation=? AND revision=? AND value=?',[id,id,value]).length==1,'receipt missing');p.check(observer.select('SELECT * FROM child WHERE id=? AND revision=? AND value=?',[id,id,value]).length==1,'child missing');p.check(observer.select('SELECT * FROM revision WHERE id=?',[id]).length==1,'revision missing');}
+  void idle(){w.clean();observer.execute('UPDATE reservation SET token=token WHERE id=1');}
++  FailureRecord? outerFailure;
+  try{
+  print('Dart ${Platform.version} OS ${Platform.operatingSystemVersion}');for(final q in ['SELECT sqlite_version(),sqlite_source_id()','PRAGMA compile_options','PRAGMA journal_mode','PRAGMA foreign_keys','PRAGMA recursive_triggers','PRAGMA synchronous','PRAGMA trusted_schema']){print('$q: ${w.db.select(q)}');}
+  final hold=Gate();final first=w.submit(const Command(100,100,'hold'),Cancel(),point:Point.before,gate:hold);await hold.entered.future;final entries=w.entries;final queued=Cancel();final q=reject(w.submit(const Command(1,1,'q'),queued),'cancelled');queued.request();hold.release.complete();await first;await q;p.check(w.entries==entries,'queued entered');absent(1);idle();print('PASS CU-01');
+@@ -84,5 +86,5 @@
+  await reject(w.submit(const Command(6,6,'lost'),Cancel(),lost:true),'acknowledgment lost');present(6,'lost');p.check(w._quarantined,'not quarantined');await w.close();w=await open();final grants=w.grants;p.check(await w.submit(const Command(6,6,'lost'),Cancel(),reconcileOnly:true)=='recorded','reconcile');p.check(w.grants==grants,'reconcile grant');print('PASS CU-06');
+  p.check(await w.submit(const Command(6,6,'lost'),Cancel())=='recorded','retry');await reject(w.submit(const Command(6,6,'changed'),Cancel()),'changed request');p.check(w.grants==grants,'retry grant');present(6,'lost');idle();print('PASS CU-07');
+  await reject(w.submit(const Command(8,8,'unknown'),Cancel(),reconcileOnly:true),'unknown outcome');p.check(w.grants==grants,'unknown grant');absent(8);idle();print('PASS CU-08');
+- }finally{observer.close();await w.close();dir.deleteSync(recursive:true);}
++ } catch(e,st) { outerFailure=FailureRecord("fixture",e,st); rethrow; } finally { await finishAsync(outerFailure, () async {observer.close();await w.close();dir.deleteSync(recursive:true);}, "fixture cleanup"); }
+ }
+--- verified/lib/probes/cleanup.dart
++++ remediated/lib/probes/cleanup.dart
+@@ -1,3 +1,4 @@
++import '../failures.dart';
+ import 'dart:io';
+ import 'package:sqlite3/sqlite3.dart';
+ import 'package:drift/native.dart';
+@@ -58,6 +59,7 @@
+  void idle(){w.clean();observer.execute('UPDATE reservation SET token=token WHERE id=1');}
+  Future<void> sqlFail(int id,Fault f,int code) async {try{await w.submit(id,fault:f);}on SqliteException catch(e){print('expected extended=${e.extendedResultCode}');p.check(e.extendedResultCode==code,'wrong SQLite error');return;}throw StateError('expected SQLite failure');}
+  Future<void> unavailable(Future<void> f) async {try{await f;}on Refusal catch(e){p.check(e.reason=='unavailable','wrong refusal');return;}throw StateError('expected unavailable');}
++  FailureRecord? outerFailure;
+  try {
+  print('Dart ${Platform.version} OS ${Platform.operatingSystemVersion}');for(final q in ['SELECT sqlite_version(),sqlite_source_id()','PRAGMA compile_options','PRAGMA journal_mode','PRAGMA foreign_keys','PRAGMA recursive_triggers','PRAGMA synchronous','PRAGMA trusted_schema']){print('$q: ${w._db.select(q)}');}
+  await w.submit(1);idle();p.check(count(1)==1,'commit missing');print('PASS NQ-01');
+@@ -71,5 +73,5 @@
+  final old=w;await old.retire();w=await open();p.check(old.retired&&!identical(old,w),'replacement');w.clean();await w.submit(6);idle();p.check(count(6)==1,'replacement write');print('PASS NQ-06');
+  try{await w.submit(7,fault:Fault.unknown);throw StateError('expected lost acknowledgment');}on Refusal catch(e){p.check(e.reason=='acknowledgment lost','wrong outcome');}
+  p.check(w.quarantined&&count(7)==1,'uncertain committed outcome');final attempts=w.entries;await unavailable(w.submit(7));p.check(w.entries==attempts&&count(7)==1,'blind replay');print('PASS NQ-07');
+- }finally{observer.close();if(!w.retired) await w._app.close();dir.deleteSync(recursive:true);}
++ } catch(e,st) { outerFailure=FailureRecord("fixture",e,st); rethrow; } finally { await finishAsync(outerFailure, () async {observer.close();if(!w.retired) await w._app.close();dir.deleteSync(recursive:true);}, "fixture cleanup"); }
+ }
+--- verified/lib/probes/coordinator.dart
++++ remediated/lib/probes/coordinator.dart
+@@ -1,3 +1,4 @@
++import '../failures.dart';
+ import 'dart:io';
+ import 'package:sqlite3/sqlite3.dart';
+ import 'package:drift/native.dart';
+@@ -52,6 +53,7 @@
+  Future<void> reject(Future<void> Function() f,String reason) async {try{await f();}on Refusal catch(e){check(e.reason==reason,'wrong refusal ${e.reason}');return;}throw StateError('expected $reason');}
+  Future<void> sqlReject(Future<void> Function() f,int code) async {try{await f();}on SqliteException catch(e){print('sqlite result=${e.resultCode} extended=${e.extendedResultCode}');check(e.extendedResultCode==code,'wrong SQLite error $e');return;}throw StateError('expected SQLite error $code');}
+  Future<void> build(Object t,int id) async {await c.mutate(t,'revision','INSERT',[id,7,1]);await c.mutate(t,'child','INSERT',[id,id,'value']);}
++  FailureRecord? outerFailure;
+  try {
+  await app.customSelect('SELECT 1').get();print('Dart ${Platform.version} OS ${Platform.operatingSystemVersion}');for(final q in ['SELECT sqlite_version(),sqlite_source_id()','PRAGMA compile_options','PRAGMA journal_mode','PRAGMA foreign_keys','PRAGMA recursive_triggers','PRAGMA synchronous','PRAGMA trusted_schema']){print('$q: ${db.select(q)}');}
+  await c.run((t) async {await build(t,1);await c.seal();});check(await c.scalar('SELECT count(*) AS n FROM child')==1,'child missing');pass('C2-01');pass('C2-11');
+@@ -66,5 +68,5 @@
+  final before=c.calls;await sqlReject(()=>c.run((t) async {throw StateError('body reached');},between:(){other.execute('UPDATE reservation SET token=token+1');}),517);check(c.calls==before,'callback on stale attempt');pass('C2-12');
+  other.execute('DELETE FROM reservation');await reject(()=>c.run((t) async {throw StateError('body reached');}),'reservation');check(c.calls==before,'callback on missing row');other.execute('INSERT INTO reservation VALUES(1,0)');pass('C2-13');
+  check(c.attempt==null&&c.grant==null&&!c.quarantined,'cleanup');check(await c.scalar('SELECT count(*) AS n FROM revision')==1,'final revision count');check(await c.scalar('SELECT count(*) AS n FROM child')==1,'final child count');check(db.select('PRAGMA trusted_schema').single.values.single==0,'trust');await c.run((t) async {await build(t,3);await c.seal();});
+- }finally{other.close();await app.close();dir.deleteSync(recursive:true);}
++ } catch(e,st) { outerFailure=FailureRecord("fixture",e,st); rethrow; } finally { await finishAsync(outerFailure, () async {other.close();await app.close();dir.deleteSync(recursive:true);}, "fixture cleanup"); }
+ }
+--- verified/lib/probes/probe.dart
++++ remediated/lib/probes/probe.dart
+@@ -1,3 +1,4 @@
++import '../failures.dart';
+ import 'dart:io';
+ import 'dart:typed_data';
+ import 'package:sqlite3/sqlite3.dart';
+@@ -46,6 +47,7 @@
+   final path='${dir.path}/probe.sqlite';
+   final db=sqlite3.open(path);
+   var driftOwns=false;
++  FailureRecord? outerFailure;
+   try {
+     final f=Fixture(db);
+     print('OS ${Platform.operatingSystem} ${Platform.operatingSystemVersion}; Dart ${Platform.version}');
+@@ -71,6 +73,7 @@
+       final executor=NativeDatabase.opened(db);
+       driftOwns=true;
+       final app=ProbeDb(executor);
++      FailureRecord? innerFailure;
+       try {
+         await app.customSelect('SELECT 1').get();
+         // No raw BEGIN while Drift owns a transaction. This tests same-handle callback only.
+@@ -80,9 +83,9 @@
+           check((await app.customSelect('SELECT count(*) AS n FROM c').getSingle()).read<int>('n')==1,'same handle');
+         });
+         print('D32-05/07 partial: Drift statement observed same-handle grant; reservation/exclusivity NOT demonstrated');
+-      } finally {await app.close();}
++      } catch(e,st) { innerFailure=FailureRecord("drift fixture",e,st); rethrow; } finally { await finishAsync(innerFailure,app.close,"drift close"); }
+     } else {throw ArgumentError('Use sqlite or drift');}
+-  } finally { if(!driftOwns) db.dispose(); dir.deleteSync(recursive:true); }
++  } catch(e,st) { outerFailure=FailureRecord("fixture",e,st); rethrow; } finally { await finishAsync(outerFailure, () async { if(!driftOwns) db.dispose(); dir.deleteSync(recursive:true); }, "fixture cleanup"); }
+ }
+ class ProbeDb extends GeneratedDatabase {
+   ProbeDb(QueryExecutor e):super(e);
+--- verified/lib/probes/reactive.dart
++++ remediated/lib/probes/reactive.dart
+@@ -1,3 +1,4 @@
++import '../failures.dart';
+ import 'dart:async';
+ import 'dart:io';
+ import 'package:drift/drift.dart';
+@@ -66,6 +67,7 @@
+  Future<Writer> open() async {final db=sql.sqlite3.open(path);s.configure(db);final app=ReactiveDb(NativeDatabase.opened(db));final w=Writer(db,app,expected);await app.customSelect('SELECT 1').get();w.clean();return w;}
+  var w=await open();final observer=sql.sqlite3.open(path);Recorder? rec, raw;
+  String persisted(){final r=observer.select(graphSql).single;return '${r['r']}/${r['c']}/${r['o']}';}
++  FailureRecord? outerFailure;
+  try{
+  for(final q in ['SELECT sqlite_version(),sqlite_source_id()','PRAGMA compile_options','PRAGMA journal_mode','PRAGMA foreign_keys','PRAGMA recursive_triggers','PRAGMA synchronous','PRAGMA trusted_schema']){print('$q: ${w.db.select(q)}');}
+  rec=Recorder(w.watch());await rec.waitFor('0/0/0');rec.only({'0/0/0'});print('PASS RC-01');
+@@ -77,5 +79,5 @@
+  await w.build(1);await rec.quiet();rec.only({'0/0/0','1/1/1'});p.check(persisted()=='1/1/1','retry');print('PASS RC-06');
+  raw=Recorder(w.app.customSelect('SELECT token FROM reservation WHERE id=1',readsFrom:{w.app.reservation}).watchSingle().map((r)=>r.read<int>('token').toString()));await raw.waitFor('0');w.db.execute('UPDATE reservation SET token=1 WHERE id=1');await raw.quiet();raw.only({'0'});p.check(observer.select('SELECT token FROM reservation').single['token']==1,'raw write');w.app.notifyUpdates({TableUpdate('reservation')});await raw.waitFor('1');raw.only({'0','1'});print('PASS RC-07');
+  await raw.close();raw=null;await rec.close();rec=null;await w.app.close();w=await open();rec=Recorder(w.watch());await rec.waitFor('1/1/1');await w.build(4);await rec.waitFor('2/2/2');rec.only({'1/1/1','2/2/2'});p.check(persisted()=='2/2/2','replacement');print('PASS RC-08');
+- }finally{await raw?.close();await rec?.close();observer.close();await w.app.close();dir.deleteSync(recursive:true);}
++ } catch(e,st) { outerFailure=FailureRecord("fixture",e,st); rethrow; } finally { await finishAsync(outerFailure, () async {await raw?.close();await rec?.close();observer.close();await w.app.close();dir.deleteSync(recursive:true);}, "fixture cleanup"); }
+ }
+--- verified/lib/probes/reservation.dart
++++ remediated/lib/probes/reservation.dart
+@@ -1,3 +1,4 @@
++import '../failures.dart';
+ import 'dart:io';
+ import 'package:sqlite3/sqlite3.dart';
+ import 'package:drift/native.dart';
+@@ -58,6 +59,7 @@
+     try { await attempt(); } on s.Rejected catch(e) { check(e.reason=='schema','wrong rejection'); return; }
+     throw StateError('schema accepted');
+   }
++  FailureRecord? outerFailure;
+   try {
+     await app.customSelect('SELECT 1').get();
+     print('OS ${Platform.operatingSystem} ${Platform.operatingSystemVersion}; Dart ${Platform.version}');
+@@ -94,5 +96,5 @@
+     check(attempts==a+2 && verifications==v+2 && reservationCalls==r+1,'fresh verification missing');
+     await clean(); other.execute(hostile); other.execute('DROP TRIGGER hostile'); pass('R2-07');
+     check(passed.length==7,'missing probes');
+-  } finally { other.close(); await app.close(); dir.deleteSync(recursive:true); }
++  } catch(e,st) { outerFailure=FailureRecord("fixture",e,st); rethrow; } finally { await finishAsync(outerFailure, () async { other.close(); await app.close(); dir.deleteSync(recursive:true); }, "fixture cleanup"); }
+ }
+--- verified/lib/probes/security.dart
++++ remediated/lib/probes/security.dart
+@@ -1,3 +1,4 @@
++import '../failures.dart';
+ import 'dart:io';
+ import 'dart:convert';
+ import 'package:sqlite3/sqlite3.dart';
+@@ -52,6 +53,7 @@
+   var passed=0;
+   void probe(String id, void Function(Database,Boundary) test) {
+     final db=sqlite3.open('${dir.path}/$id.sqlite');
++    FailureRecord? innerFailure;
+     try {
+       configure(db);
+       if(id=="S2-01") { print(db.select("SELECT sqlite_version(), sqlite_source_id()")); print(db.select("PRAGMA compile_options")); }
+@@ -60,9 +62,10 @@
+       db.createFunction(functionName:'allowed',argumentCount:const AllowedArgumentCount(0),deterministic:false,directOnly:false,function:(_)=>0);
+       test(db,Boundary(db,expected));
+       print('PASS $id'); passed++;
+-    } finally { db.close(); }
++    } catch(e,st) { innerFailure=FailureRecord(id,e,st); rethrow; } finally { finishSync(innerFailure,db.close,"security fixture close"); }
+   }
+   void tamper(String id,String sql) => probe(id,(db,b){db.execute(sql);reject(()=>b.dispatch({'kind':'add','name':'x'}),'schema');require(db.select('SELECT count(*) AS n FROM items').single['n']==0,'unexpected mutation');});
++  FailureRecord? outerFailure;
+   try {
+     probe('S2-01',(db,b){b.dispatch({'kind':'add','name':'ok'});require(db.select('SELECT name FROM items').single['name']=='ok','insert');});
+     tamper('S2-02','DROP TRIGGER protect');
+@@ -78,5 +81,5 @@
+     probe('S2-12',(db,b){db.execute("ATTACH DATABASE ':memory:' AS extra");reject(()=>b.dispatch({'kind':'add','name':'x'}),'attachment');});
+     probe('S2-13',(db,b){b.dispatch({'kind':'add','name':'x'});require(db.select('PRAGMA trusted_schema').single.values.single==0,'trust not reset');db.execute('PRAGMA trusted_schema=ON');try {db.execute("UPDATE items SET name='bad'");throw StateError('guard bypass');} on SqliteException catch(e){require(e.toString().contains('denied'),'wrong error');} finally {db.execute('PRAGMA trusted_schema=OFF');}});
+     print('PASS security $passed/13 (bounded fixture only)');
+-  } finally {dir.deleteSync(recursive:true);}
++  } catch(e,st) { outerFailure=FailureRecord("fixture",e,st); rethrow; } finally { finishSync(outerFailure, () {dir.deleteSync(recursive:true);}, "fixture cleanup"); }
+ }
+--- verified/lib/probes/transaction.dart
++++ remediated/lib/probes/transaction.dart
+@@ -1,3 +1,4 @@
++import '../failures.dart';
+ import 'dart:async';
+ import 'dart:io';
+ import 'package:sqlite3/sqlite3.dart';
+@@ -71,6 +72,7 @@
+     check(grant==null,'stale grant');
+     check(await scalar('PRAGMA trusted_schema','trusted_schema')==0,'stale trust');
+   }
++  FailureRecord? outerFailure;
+   try {
+     await app.customSelect('SELECT 1').get();
+     // Control: independent writer is functional before the Drift transaction.
+@@ -114,5 +116,5 @@
+     })),'denied');
+     await clean(); check(await scalar('SELECT count(*) AS n FROM items','n')==1,'unauthorized insert persisted'); pass('T2-13');
+     check(passed.length==13,'missing probes');
+-  } finally { other.close(); await app.close(); dir.deleteSync(recursive:true); }
++  } catch(e,st) { outerFailure=FailureRecord("fixture",e,st); rethrow; } finally { await finishAsync(outerFailure, () async { other.close(); await app.close(); dir.deleteSync(recursive:true); }, "fixture cleanup"); }
+ }

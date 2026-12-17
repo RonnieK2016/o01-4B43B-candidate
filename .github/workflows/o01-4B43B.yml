@@ -1,0 +1,50 @@
+name: O01 4B43B physical-device Release
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Regression controls (non-compiling)
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            python3 test-4B42A-R2.py
+            python3 test-4B42A-R3.py
+            python3 test-4B42B.py
+            python3 boundary_r3.py
+            python3 test-4B42B-R1.py
+            python3 test-4B43B.py
+          } 2>&1 | tee "$RUNNER_TEMP/4B43B-regression.txt"
+      - name: Verify exact Git transport
+        run: python3 compile-4B43B.py --integrity-only --regression-log "$RUNNER_TEMP/4B43B-regression.txt"
+      - name: Select approved Xcode and Flutter
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            sudo xcode-select -s /Applications/Xcode_26.5.app/Contents/Developer
+            git clone --depth 1 --branch 3.50.3 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+            echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+            "$RUNNER_TEMP/flutter/bin/flutter" precache --ios
+          } 2>&1 | tee "$RUNNER_TEMP/4B43B-setup.txt"
+      - name: Compile ARM64 physical-device Release and collect all available evidence
+        run: python3 compile-4B43B.py --regression-log "$RUNNER_TEMP/4B43B-regression.txt"
+      - name: Upload evidence regardless of result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: o01-4B43B-evidence
+          path: |
+            o01-4B43B-evidence.zip
+            o01-4B43B-preflight.zip
+            ${{ runner.temp }}/4B43B-regression.txt
+            ${{ runner.temp }}/4B43B-setup.txt
+          if-no-files-found: warn

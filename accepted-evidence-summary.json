@@ -1,0 +1,22 @@
+{
+  "status": {
+    "flutter": 0,
+    "version": 0,
+    "resolve": 0,
+    "deps": 0,
+    "analyze": 0,
+    "security": 0,
+    "sqlite": 0,
+    "drift": 0,
+    "transaction": 0,
+    "reservation": 0,
+    "coordinator": 0,
+    "boundary": 0,
+    "cleanup": 0,
+    "cancellation": 0,
+    "reactive": 0,
+    "adapter": 0,
+    "external-deadline": "UNRESOLVED_EXTERNAL_DEADLINE"
+  },
+  "evidence_sha256": "0eaf9e5e86cd835fb8821ed864aae63ca85a26d2f34a165cfba5e247e4b0303f"
+}

@@ -1,0 +1,162 @@
+--- R2/lib/probes/boundary.dart
++++ R3/lib/probes/boundary.dart
+@@ -40,8 +40,7 @@
+    if(wrong) args[2]='wrong';
+    _db.execute('PRAGMA trusted_schema=ON');_grantToken=token;_grant=row;
+    int count;
+-   try {await _app.customStatement(sql,args);count=_db.updatedRows;}
+-   finally {_grant=null;_grantToken=null;_db.execute('PRAGMA trusted_schema=OFF');}
++   { FailureRecord? boundaryFailure; try {await _app.customStatement(sql,args);count=_db.updatedRows;} catch(e,st){boundaryFailure=FailureRecord("boundary:44",e,st);rethrow;} finally {finishSync(boundaryFailure,(){_grant=null;_grantToken=null;_db.execute('PRAGMA trusted_schema=OFF');},"boundary:44 cleanup");} }
+    if(count!=1) _deny('count');
+   } catch(_){_poisoned=true;rethrow;} finally {_busy=false;}
+  }
+@@ -54,7 +53,7 @@
+  Future<void> _run(Command cmd,Fault fault) async {
+   if(_quarantined||_attempt!=null) throw Refusal('unavailable');
+   final token=Object();_attempt=token;_poisoned=false;_sealed=false;
+-  try {await _app.transaction(() async {
++  { FailureRecord? boundaryFailure; try {await _app.transaction(() async {
+    await _verify();await _app.customStatement('UPDATE main.reservation SET token=token WHERE id=1');if(_db.updatedRows!=1) _deny('reservation');await _verify();
+    final before=await _graph();
+    if(cmd.id<=0||cmd.id>1000000||cmd.values.isEmpty||cmd.values.length>99) _deny('plan');
+@@ -70,7 +69,7 @@
+    try {if(fault==Fault.validation) throw Refusal('validation');if(!_same(await _graph(),expected)) _deny('graph');if(fault==Fault.wrongValue){final altered=expected.map((r)=>List<Object?>.of(r)).toList();altered.last[4]='different';if(!_same(await _graph(),altered)) _deny('graph');}_sealed=true;}catch(_){_poisoned=true;if(fault!=Fault.validation) rethrow;}
+    if(fault==Fault.late) await caught(()=>_mutate(token,plan.first));
+    if(_poisoned||!_sealed||_busy||_grant!=null) _deny('commit gate');
+-  });}finally{_previous=token;_attempt=null;_grant=null;_grantToken=null;if(_busy||_db.select('PRAGMA trusted_schema').single.values.single!=0)_quarantined=true;}
++  });} catch(e,st){boundaryFailure=FailureRecord("boundary:73",e,st);rethrow;} finally {finishSync(boundaryFailure,(){_previous=token;_attempt=null;_grant=null;_grantToken=null;if(_busy||_db.select('PRAGMA trusted_schema').single.values.single!=0)_quarantined=true;},"boundary:73 cleanup");} }
+  }
+ }
+ Future<void> run(Directory workspace) async {
+--- R2/lib/probes/cleanup.dart
++++ R3/lib/probes/cleanup.dart
+@@ -35,8 +35,7 @@
+     await verify();p.check(!_db.autocommit,'expected active native transaction');
+     await _app.customStatement('UPDATE main.reservation SET token=token WHERE id=1');p.check(_db.updatedRows==1,'reservation');await verify();
+     _db.execute('PRAGMA trusted_schema=ON');_grant=['revision','INSERT',id,7,0];
+-    try {await _app.customStatement('INSERT INTO revision VALUES(?,?,?)',[id,7,fault==Fault.statement||fault==Fault.cleanup?1:0]);p.check(_db.updatedRows==1,'affected');}
+-    finally {_grant=null;_db.execute('PRAGMA trusted_schema=OFF');}
++    { FailureRecord? boundaryFailure; try {await _app.customStatement('INSERT INTO revision VALUES(?,?,?)',[id,7,fault==Fault.statement||fault==Fault.cleanup?1:0]);p.check(_db.updatedRows==1,'affected');} catch(e,st){boundaryFailure=FailureRecord("cleanup:39",e,st);rethrow;} finally {finishSync(boundaryFailure,(){_grant=null;_db.execute('PRAGMA trusted_schema=OFF');},"cleanup:39 cleanup");} }
+     if(fault==Fault.deferred) await _app.customStatement('INSERT INTO deferred VALUES(?,?)',[id,999999]);
+    });
+    if(fault==Fault.unknown) throw Refusal('acknowledgment lost');
+--- R2/lib/probes/coordinator.dart
++++ R3/lib/probes/coordinator.dart
+@@ -27,8 +27,7 @@
+  Future<void> run(Future<void> Function(Object) body,{void Function()? between}) async {
+   if(attempt!=null || quarantined) throw Refusal('unavailable');
+   final token=Object(); attempt=token; poisoned=false; sealed=false; removed.clear(); planned.clear();
+-  try {await app.transaction(() async {await verify(); between?.call(); await app.customStatement('UPDATE main.reservation SET token=token WHERE id=1'); if(await scalar('SELECT changes() AS n')!=1) refuse('reservation'); await verify(); await body(token); if(poisoned) refuse('poisoned'); if(!sealed) refuse('unsealed');});}
+-  finally {grant=null;grantToken=null;attempt=null; if(db.select('PRAGMA trusted_schema').single.values.single!=0) {quarantined=true;}}
++  { FailureRecord? boundaryFailure; try {await app.transaction(() async {await verify(); between?.call(); await app.customStatement('UPDATE main.reservation SET token=token WHERE id=1'); if(await scalar('SELECT changes() AS n')!=1) refuse('reservation'); await verify(); await body(token); if(poisoned) refuse('poisoned'); if(!sealed) refuse('unsealed');});} catch(e,st){boundaryFailure=FailureRecord("coordinator:31",e,st);rethrow;} finally {finishSync(boundaryFailure,(){grant=null;grantToken=null;attempt=null; if(db.select('PRAGMA trusted_schema').single.values.single!=0) {quarantined=true;}},"coordinator:31 cleanup");} }
+  }
+  Future<void> mutate(Object token,String table,String op,List<Object?> row,{List<Object?>? wrong,int count=1}) async {
+   if(!identical(token,attempt)||poisoned||sealed) refuse('state');
+@@ -36,8 +35,7 @@
+   final sql=op=='INSERT'?'INSERT INTO $table VALUES(?,?,?)':'DELETE FROM $table WHERE id=?';
+   try {db.execute('PRAGMA trusted_schema=ON'); grantToken=token;grant=[table,op,...(wrong??row)];
+    int affected;
+-   try {await app.customStatement(sql,op=='INSERT'?row:[row[0]]); affected=db.updatedRows;}
+-   finally {grant=null;grantToken=null;db.execute('PRAGMA trusted_schema=OFF');}
++   { FailureRecord? boundaryFailure; try {await app.customStatement(sql,op=='INSERT'?row:[row[0]]); affected=db.updatedRows;} catch(e,st){boundaryFailure=FailureRecord("coordinator:40",e,st);rethrow;} finally {finishSync(boundaryFailure,(){grant=null;grantToken=null;db.execute('PRAGMA trusted_schema=OFF');},"coordinator:40 cleanup");} }
+    if(affected!=count) refuse('count');
+    check(grant==null,'grant leaked');
+    if(table=='revision'){if(op=='DELETE'){removed.add(row[0] as int);planned.remove(row[0]);}else{planned[row[0] as int]=List.of(row);}}
+@@ -62,7 +60,7 @@
+  await reject(()=>c.run((t) async {await c.mutate(t,'revision','INSERT',[2,7,1],count:2); }),'count');pass('C2-05');
+  await reject(()=>c.run((t) async {await build(t,2);await c.seal();await c.mutate(t,'child','INSERT',[3,2,'late']);}),'state');pass('C2-06');
+  await sqlReject(()=>c.run((t) async {await build(t,2);await app.customStatement('INSERT INTO deferred VALUES(1,999)');await c.seal();}),787);check(await c.scalar('SELECT count(*) AS n FROM deferred')==0,'deferred leaked');check(await c.scalar('SELECT count(*) AS n FROM revision')==1,'commit failure leaked');other.execute('UPDATE reservation SET token=token');pass('C2-07');
+- await c.run((t) async {db.execute('PRAGMA trusted_schema=ON');try{await sqlReject(()=>app.customStatement("INSERT INTO revision VALUES(9,7,0)"),1811);}finally{db.execute('PRAGMA trusted_schema=OFF');}await c.seal();});pass('C2-08');
++ await c.run((t) async {db.execute('PRAGMA trusted_schema=ON');{ FailureRecord? boundaryFailure; try{await sqlReject(()=>app.customStatement("INSERT INTO revision VALUES(9,7,0)"),1811);} catch(e,st){boundaryFailure=FailureRecord("coordinator:65",e,st);rethrow;} finally {finishSync(boundaryFailure,(){db.execute('PRAGMA trusted_schema=OFF');},"coordinator:65 cleanup");} }await c.seal();});pass('C2-08');
+  await reject(()=>c.run((t) async {await c.mutate(t,'child','DELETE',[1,1,'value']);await c.mutate(t,'revision','DELETE',[1,7,1]);await c.mutate(t,'revision','INSERT',[1,7,0]);}),'reuse');pass('C2-09');
+  await reject(()=>c.run((t) async {await c.mutate(Object(),'revision','INSERT',[2,7,0]);}),'state');pass('C2-10');
+  final before=c.calls;await sqlReject(()=>c.run((t) async {throw StateError('body reached');},between:(){other.execute('UPDATE reservation SET token=token+1');}),517);check(c.calls==before,'callback on stale attempt');pass('C2-12');
+--- R2/lib/probes/probe.dart
++++ R3/lib/probes/probe.dart
+@@ -64,9 +64,9 @@
+       denied(()=>db.execute('UPDATE c SET n=0'),'denied');
+       denied(()=>db.execute('DELETE FROM c'),'denied');
+       final other=sqlite3.open(path);
+-      try { denied(()=>other.execute('INSERT INTO c VALUES(?,?,?,?,?,?)',row(3,0)),'no such function'); } finally {other.dispose();}
++      { FailureRecord? boundaryFailure; try { denied(()=>other.execute('INSERT INTO c VALUES(?,?,?,?,?,?)',row(3,0)),'no such function'); } catch(e,st){boundaryFailure=FailureRecord("probe:67",e,st);rethrow;} finally {finishSync(boundaryFailure,(){other.dispose();},"probe:67 cleanup");} }
+       db.execute('BEGIN IMMEDIATE');
+-      try { db.execute('INSERT INTO deferred_child VALUES(1,999)'); denied(()=>db.execute('COMMIT'),'foreign key'); } finally {db.execute('ROLLBACK');}
++      { FailureRecord? boundaryFailure; try { db.execute('INSERT INTO deferred_child VALUES(1,999)'); denied(()=>db.execute('COMMIT'),'foreign key'); } catch(e,st){boundaryFailure=FailureRecord("probe:69",e,st);rethrow;} finally {finishSync(boundaryFailure,(){db.execute('ROLLBACK');},"probe:69 cleanup");} }
+       check(db.select('SELECT count(*) AS n FROM deferred_child').single['n']==0,'rollback');
+       print('D32-02/04/07/08 partial; missing-function negative control passed');
+     } else if(mode=='drift') {
+--- R2/lib/probes/reactive.dart
++++ R3/lib/probes/reactive.dart
+@@ -45,11 +45,10 @@
+   Stream<String> watch()=>app.customSelect(graphSql,readsFrom:{app.revision,app.child,app.receipt}).watchSingle().map(graph);
+   Future<void> insert(WatchTable table,List<Object?> row) async {
+     db.execute('PRAGMA trusted_schema=ON');grant=[table.actualTableName,'INSERT',...row];
+-    try {await app.customInsert('INSERT INTO ${table.actualTableName} VALUES(?,?,?)',variables:row.map((v)=>v is int?Variable<int>(v):Variable<String>(v as String)).toList(),updates:{table});p.check(db.updatedRows==1,'affected');}
+-    finally{grant=null;db.execute('PRAGMA trusted_schema=OFF');}
++    { FailureRecord? boundaryFailure; try {await app.customInsert('INSERT INTO ${table.actualTableName} VALUES(?,?,?)',variables:row.map((v)=>v is int?Variable<int>(v):Variable<String>(v as String)).toList(),updates:{table});p.check(db.updatedRows==1,'affected');} catch(e,st){boundaryFailure=FailureRecord("reactive:49",e,st);rethrow;} finally {finishSync(boundaryFailure,(){grant=null;db.execute('PRAGMA trusted_schema=OFF');},"reactive:49 cleanup");} }
+   }
+   Future<void> build(int id,{c.Gate? gate,c.Cancel? cancel,bool deferred=false}) async {
+-    try{await app.transaction(() async {
++    { FailureRecord? boundaryFailure; try{await app.transaction(() async {
+       await app.customSelect('SELECT type,name,tbl_name,sql FROM main.sqlite_schema ORDER BY type,name').get();s.verify(db,expected);
+       await app.customStatement('UPDATE reservation SET token=token WHERE id=1');p.check(db.updatedRows==1,'reservation');s.verify(db,expected);
+       final old=db.select('SELECT revision,value FROM receipt WHERE operation=?',[id]);if(old.isNotEmpty){p.check(old.single['revision']==id&&old.single['value']=='value','changed');return;}
+@@ -58,7 +57,7 @@
+       await app.customInsert('INSERT INTO receipt VALUES(?,?,?)',variables:[Variable<int>(id),Variable<int>(id),Variable<String>('value')],updates:{app.receipt});
+       p.check(db.select('SELECT * FROM child WHERE revision=? AND value=?',[id,'value']).length==1,'graph');
+       if(deferred)await app.customStatement('INSERT INTO deferred VALUES(1,999)');
+-    });}finally{clean();}
++    });} catch(e,st){boundaryFailure=FailureRecord("reactive:61",e,st);rethrow;} finally {finishSync(boundaryFailure,(){clean();},"reactive:61 cleanup");} }
+   }
+ }
+ Future<void> run(Directory workspace) async {
+--- R2/lib/probes/security.dart
++++ R3/lib/probes/security.dart
+@@ -39,10 +39,9 @@
+     try {
+       verify(_db,_expected);
+       _db.execute('PRAGMA trusted_schema=ON');
+-      try { _db.execute('INSERT INTO items(name) VALUES(?)',[command['name']]); }
+-      finally { _db.execute('PRAGMA trusted_schema=OFF'); }
++      { FailureRecord? boundaryFailure; try { _db.execute('INSERT INTO items(name) VALUES(?)',[command['name']]); } catch(e,st){boundaryFailure=FailureRecord("security:43",e,st);rethrow;} finally {finishSync(boundaryFailure,(){ _db.execute('PRAGMA trusted_schema=OFF'); },"security:43 cleanup");} }
+       _db.execute('COMMIT');
+-    } catch (_) { _db.execute('ROLLBACK'); rethrow; }
++    } catch (e,st) { finishSync(FailureRecord('security rollback primary',e,st),(){_db.execute('ROLLBACK');},'security rollback'); rethrow; }
+   }
+ }
+ void run(Directory workspace) {
+@@ -79,7 +78,7 @@
+     probe('S2-10',(db,b){const payload="x'); DROP TABLE items; --";b.dispatch({'kind':'add','name':payload});require(db.select('SELECT name FROM items').single['name']==payload,'payload changed');verify(db,expected);});
+     probe('S2-11',(db,b){db.execute('CREATE TEMP TABLE items(id INTEGER,name TEXT)');reject(()=>b.dispatch({'kind':'add','name':'x'}),'temp');});
+     probe('S2-12',(db,b){db.execute("ATTACH DATABASE ':memory:' AS extra");reject(()=>b.dispatch({'kind':'add','name':'x'}),'attachment');});
+-    probe('S2-13',(db,b){b.dispatch({'kind':'add','name':'x'});require(db.select('PRAGMA trusted_schema').single.values.single==0,'trust not reset');db.execute('PRAGMA trusted_schema=ON');try {db.execute("UPDATE items SET name='bad'");throw StateError('guard bypass');} on SqliteException catch(e){require(e.toString().contains('denied'),'wrong error');} finally {db.execute('PRAGMA trusted_schema=OFF');}});
++    probe('S2-13',(db,b){b.dispatch({'kind':'add','name':'x'});require(db.select('PRAGMA trusted_schema').single.values.single==0,'trust not reset');db.execute('PRAGMA trusted_schema=ON');{ FailureRecord? boundaryFailure; try {try {db.execute("UPDATE items SET name='bad'");throw StateError('guard bypass');} on SqliteException catch(e){require(e.toString().contains('denied'),'wrong error');}} catch(e,st){boundaryFailure=FailureRecord("security:82",e,st);rethrow;} finally {finishSync(boundaryFailure,(){db.execute('PRAGMA trusted_schema=OFF');},"security:82 cleanup");} }});
+     print('PASS security $passed/13 (bounded fixture only)');
+   } catch(e,st) { outerFailure=FailureRecord("fixture",e,st); rethrow; } finally { finishSync(outerFailure, () {dir.deleteSync(recursive:true);}, "fixture cleanup"); }
+ }
+--- R2/lib/probes/transaction.dart
++++ R3/lib/probes/transaction.dart
+@@ -62,11 +62,11 @@
+   Future<void> protected(int id,String name,{String? expectedName}) async {
+     check(grant==null,'nested grant');
+     await app.customStatement('PRAGMA trusted_schema=ON');
+-    try {
++    { FailureRecord? boundaryFailure; try {
+       grant=[id,expectedName??name];
+       try { await app.customStatement('INSERT INTO items VALUES(?,?)',[id,name]); }
+       finally { grant=null; }
+-    } finally { await app.customStatement('PRAGMA trusted_schema=OFF'); }
++    } catch(e,st){boundaryFailure=FailureRecord("transaction:69",e,st);rethrow;} finally {await finishAsync(boundaryFailure,() async{ await app.customStatement('PRAGMA trusted_schema=OFF'); },"transaction:69 cleanup");} }
+   }
+   Future<void> clean() async {
+     check(grant==null,'stale grant');
+@@ -111,8 +111,7 @@
+     await clean(); check(await scalar('SELECT count(*) AS n FROM items','n')==1,'failed insert persisted'); pass('T2-12');
+     await rejects(()=>dispatcher.submit(()=>app.transaction(() async {
+       await reserve(); await verify(); await app.customStatement('PRAGMA trusted_schema=ON');
+-      try { await app.customStatement("INSERT INTO items VALUES(2,'wrong')"); }
+-      finally { await app.customStatement('PRAGMA trusted_schema=OFF'); }
++      { FailureRecord? boundaryFailure; try { await app.customStatement("INSERT INTO items VALUES(2,'wrong')"); } catch(e,st){boundaryFailure=FailureRecord("transaction:115",e,st);rethrow;} finally {await finishAsync(boundaryFailure,() async{ await app.customStatement('PRAGMA trusted_schema=OFF'); },"transaction:115 cleanup");} }
+     })),'denied');
+     await clean(); check(await scalar('SELECT count(*) AS n FROM items','n')==1,'unauthorized insert persisted'); pass('T2-13');
+     check(passed.length==13,'missing probes');

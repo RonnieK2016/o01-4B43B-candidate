@@ -1,0 +1,1626 @@
+[
+  {
+    "file": "boundary.dart",
+    "original_line": 76,
+    "adapted_lines": [],
+    "source": "Future<void> main() async {try{await Isolate.run(run);print('PASS boundary 8/8 (bounded fixture only)');}catch(e,st){stderr.writeln('FAIL boundary: $e\\n$st');exitCode=1;}}",
+    "disposition": "review entry/reporting change"
+  },
+  {
+    "file": "boundary.dart",
+    "original_line": 80,
+    "adapted_lines": [
+      78
+    ],
+    "source": " Future<void> reject(Command c,Fault f,String reason) async {final before=await b._graph();try{await b._test(c,f);}on Refusal catch(e){p.check(e.reason==reason,'wrong refusal ${e.reason}');p.check(b._same(before,await b._graph()),'rollback mismatch');p.check(b._attempt==null&&b._grant==null&&!b._busy&&!b._quarantined,'cleanup');return;}throw StateError('expected refusal');}",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "boundary.dart",
+    "original_line": 82,
+    "adapted_lines": [
+      80
+    ],
+    "source": " final values=['a','b'];final command=Command(1,values);values[0]='changed';await b.submit(command);p.check((await b._graph()).any((r)=>r[4]=='a'),'plan copy');await reject(Command(2,['x']),Fault.wrongValue,'graph');print('PASS CB2-01');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "boundary.dart",
+    "original_line": 83,
+    "adapted_lines": [
+      81
+    ],
+    "source": " await reject(Command(1,['extra']),Fault.none,'existing');print('PASS CB2-02');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "boundary.dart",
+    "original_line": 84,
+    "adapted_lines": [
+      82
+    ],
+    "source": " await reject(Command(2,[]),Fault.none,'plan');await reject(Command(2,['x']),Fault.incomplete,'graph');print('PASS CB2-03');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "boundary.dart",
+    "original_line": 85,
+    "adapted_lines": [
+      83
+    ],
+    "source": " await reject(Command(2,['x']),Fault.sql,'poisoned');await reject(Command(2,['x']),Fault.validation,'commit gate');print('PASS CB2-04');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "boundary.dart",
+    "original_line": 86,
+    "adapted_lines": [
+      84
+    ],
+    "source": " await reject(Command(2,['x']),Fault.overlap,'poisoned');await reject(Command(2,['x']),Fault.reentrant,'poisoned');print('PASS CB2-05');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "boundary.dart",
+    "original_line": 87,
+    "adapted_lines": [
+      85
+    ],
+    "source": " await reject(Command(2,['x']),Fault.stale,'poisoned');print('PASS CB2-06');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "boundary.dart",
+    "original_line": 88,
+    "adapted_lines": [
+      86
+    ],
+    "source": " await reject(Command(2,['x']),Fault.late,'commit gate');print('PASS CB2-07');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "boundary.dart",
+    "original_line": 89,
+    "adapted_lines": [
+      87
+    ],
+    "source": " await Future.wait([b.submit(Command(2,['x'])),b.submit(Command(3,['y']))]);p.check((await b._graph()).length==7,'final graph');print('PASS CB2-08');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "cancellation.dart",
+    "original_line": 13,
+    "adapted_lines": [
+      12
+    ],
+    "source": "class Cancel { bool requested=false; void request()=>requested=true; void check(){if(requested) throw Refusal('cancelled');} }",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "cancellation.dart",
+    "original_line": 23,
+    "adapted_lines": [
+      22
+    ],
+    "source": " void clean(){p.check(db.autocommit&&_grant==null&&_attempt==null&&!_busy,'not clean');s.verify(db,expected);}",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "cancellation.dart",
+    "original_line": 26,
+    "adapted_lines": [
+      25
+    ],
+    "source": "  p.check(!_busy&&_attempt!=null,'mutation state');_busy=true;",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "cancellation.dart",
+    "original_line": 31,
+    "adapted_lines": [
+      30
+    ],
+    "source": "   await app.customStatement('INSERT INTO $table VALUES(?,?,?)',row);p.check(db.updatedRows==1,'affected');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "cancellation.dart",
+    "original_line": 40,
+    "adapted_lines": [
+      39
+    ],
+    "source": "   if(_quarantined)throw Refusal('unavailable');cancel.check();",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "cancellation.dart",
+    "original_line": 42,
+    "adapted_lines": [
+      41
+    ],
+    "source": "   try{clean();_attempt=Object();entries++;",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "cancellation.dart",
+    "original_line": 44,
+    "adapted_lines": [
+      43
+    ],
+    "source": "     await verify();await app.customStatement('UPDATE reservation SET token=token WHERE id=1');p.check(db.updatedRows==1,'reservation');await verify();cancel.check();",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "cancellation.dart",
+    "original_line": 48,
+    "adapted_lines": [
+      47
+    ],
+    "source": "     if(point==Point.before)await gate!.pause();cancel.check();",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "cancellation.dart",
+    "original_line": 49,
+    "adapted_lines": [
+      48
+    ],
+    "source": "     await mutate('revision',[cmd.id,7,1],gate:point==Point.inFlight?gate:null);cancel.check();",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "cancellation.dart",
+    "original_line": 50,
+    "adapted_lines": [
+      49
+    ],
+    "source": "     if(point==Point.between)await gate!.pause();cancel.check();",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "cancellation.dart",
+    "original_line": 51,
+    "adapted_lines": [
+      50
+    ],
+    "source": "     await mutate('child',[cmd.id,cmd.id,cmd.value]);cancel.check();",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "cancellation.dart",
+    "original_line": 53,
+    "adapted_lines": [
+      52
+    ],
+    "source": "     p.check(rows.length==1&&rows.single['owner']==7&&rows.single['expected']==1&&rows.single['id']==cmd.id&&rows.single['value']==cmd.value,'graph mismatch');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "cancellation.dart",
+    "original_line": 54,
+    "adapted_lines": [
+      53
+    ],
+    "source": "     await app.customStatement('INSERT INTO receipt VALUES(?,?,?)',[cmd.operation,cmd.id,cmd.value]);p.check(db.updatedRows==1,'receipt affected');cancel.check();result='committed';",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "cancellation.dart",
+    "original_line": 60,
+    "adapted_lines": [
+      59
+    ],
+    "source": "   try{clean();}catch(e,st){_quarantined=true;if(error!=null)throw Combined(error,stack!,e,st);rethrow;}",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "cancellation.dart",
+    "original_line": 66,
+    "adapted_lines": [],
+    "source": "Future<void> main() async {try{await Isolate.run(run);print('PASS cancellation 8/8 (bounded fixture only)');}catch(e,st){stderr.writeln('FAIL cancellation: $e\\n$st');exitCode=1;}}",
+    "disposition": "review entry/reporting change"
+  },
+  {
+    "file": "cancellation.dart",
+    "original_line": 70,
+    "adapted_lines": [
+      68
+    ],
+    "source": " Future<Writer> open() async {final db=sqlite3.open(path);s.configure(db);final app=p.ProbeDb(NativeDatabase.opened(db));final w=Writer(db,app,expected);await app.customSelect('SELECT 1').get();w.clean();return w;}",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "cancellation.dart",
+    "original_line": 72,
+    "adapted_lines": [
+      70
+    ],
+    "source": " Future<void> reject(Future<String> f,String reason) async {try{await f;}on Refusal catch(e){p.check(e.reason==reason,'wrong refusal ${e.reason}');return;}throw StateError('expected $reason');}",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "cancellation.dart",
+    "original_line": 73,
+    "adapted_lines": [
+      71
+    ],
+    "source": " void absent(int id){for(final t in ['revision','child','receipt']){final col=t=='receipt'?'operation':'id';p.check(observer.select('SELECT * FROM $t WHERE $col=?',[id]).isEmpty,'persisted $t');}}",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "cancellation.dart",
+    "original_line": 74,
+    "adapted_lines": [
+      72
+    ],
+    "source": " void present(int id,String value){p.check(observer.select('SELECT * FROM receipt WHERE operation=? AND revision=? AND value=?',[id,id,value]).length==1,'receipt missing');p.check(observer.select('SELECT * FROM child WHERE id=? AND revision=? AND value=?',[id,id,value]).length==1,'child missing');p.check(observer.select('SELECT * FROM revision WHERE id=?',[id]).length==1,'revision missing');}",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "cancellation.dart",
+    "original_line": 75,
+    "adapted_lines": [
+      73
+    ],
+    "source": " void idle(){w.clean();observer.execute('UPDATE reservation SET token=token WHERE id=1');}",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "cancellation.dart",
+    "original_line": 78,
+    "adapted_lines": [
+      76
+    ],
+    "source": " final hold=Gate();final first=w.submit(const Command(100,100,'hold'),Cancel(),point:Point.before,gate:hold);await hold.entered.future;final entries=w.entries;final queued=Cancel();final q=reject(w.submit(const Command(1,1,'q'),queued),'cancelled');queued.request();hold.release.complete();await first;await q;p.check(w.entries==entries,'queued entered');absent(1);idle();print('PASS CU-01');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "cancellation.dart",
+    "original_line": 80,
+    "adapted_lines": [
+      78
+    ],
+    "source": "  final id=point==Point.before?2:point==Point.between?3:4;final gate=Gate(), cancel=Cancel();final before=w.grants;final failed=reject(w.submit(Command(id,id,'cancel'),cancel,point:point,gate:gate),'cancelled');await gate.entered.future;cancel.request();",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "cancellation.dart",
+    "original_line": 82,
+    "adapted_lines": [
+      80
+    ],
+    "source": "  if(point==Point.inFlight){final n=w.entries;next=w.submit(const Command(101,101,'next'),Cancel());await Future<void>.delayed(Duration.zero);p.check(w.entries==n&&w._busy&&w._grant!=null&&!w.db.autocommit,'lease released');try{observer.execute('UPDATE reservation SET token=token');throw StateError('writer not reserved');}on SqliteException catch(e){p.check(e.resultCode==5,'wrong busy');}}",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "cancellation.dart",
+    "original_line": 83,
+    "adapted_lines": [
+      81
+    ],
+    "source": "  gate.release.complete();await failed;if(next!=null)await next;absent(id);idle();p.check(w.grants==before+(point==Point.before?0:point==Point.between?1:3),'grant count');print('PASS CU-0$id');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "cancellation.dart",
+    "original_line": 85,
+    "adapted_lines": [
+      83
+    ],
+    "source": " final post=Gate(), late=Cancel();final committed=w.submit(const Command(5,5,'late'),late,point:Point.committed,gate:post);await post.entered.future;late.request();present(5,'late');post.release.complete();p.check(await committed=='committed','late cancellation');idle();print('PASS CU-05');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "cancellation.dart",
+    "original_line": 86,
+    "adapted_lines": [
+      84
+    ],
+    "source": " await reject(w.submit(const Command(6,6,'lost'),Cancel(),lost:true),'acknowledgment lost');present(6,'lost');p.check(w._quarantined,'not quarantined');await w.close();w=await open();final grants=w.grants;p.check(await w.submit(const Command(6,6,'lost'),Cancel(),reconcileOnly:true)=='recorded','reconcile');p.check(w.grants==grants,'reconcile grant');print('PASS CU-06');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "cancellation.dart",
+    "original_line": 87,
+    "adapted_lines": [
+      85
+    ],
+    "source": " p.check(await w.submit(const Command(6,6,'lost'),Cancel())=='recorded','retry');await reject(w.submit(const Command(6,6,'changed'),Cancel()),'changed request');p.check(w.grants==grants,'retry grant');present(6,'lost');idle();print('PASS CU-07');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "cancellation.dart",
+    "original_line": 88,
+    "adapted_lines": [
+      86
+    ],
+    "source": " await reject(w.submit(const Command(8,8,'unknown'),Cancel(),reconcileOnly:true),'unknown outcome');p.check(w.grants==grants,'unknown grant');absent(8);idle();print('PASS CU-08');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "cleanup.dart",
+    "original_line": 26,
+    "adapted_lines": [
+      25
+    ],
+    "source": " void clean(){p.check(_db.autocommit,'native transaction active');p.check(_grant==null&&_attempt==null,'authorization active');s.verify(_db,_expected);}",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "cleanup.dart",
+    "original_line": 33,
+    "adapted_lines": [
+      32
+    ],
+    "source": "   clean();_attempt=Object();entries++;",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "cleanup.dart",
+    "original_line": 35,
+    "adapted_lines": [
+      34
+    ],
+    "source": "    await verify();p.check(!_db.autocommit,'expected active native transaction');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "cleanup.dart",
+    "original_line": 36,
+    "adapted_lines": [
+      35
+    ],
+    "source": "    await _app.customStatement('UPDATE main.reservation SET token=token WHERE id=1');p.check(_db.updatedRows==1,'reservation');await verify();",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "cleanup.dart",
+    "original_line": 38,
+    "adapted_lines": [
+      37
+    ],
+    "source": "    try {await _app.customStatement('INSERT INTO revision VALUES(?,?,?)',[id,7,fault==Fault.statement||fault==Fault.cleanup?1:0]);p.check(_db.updatedRows==1,'affected');}",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "cleanup.dart",
+    "original_line": 45,
+    "adapted_lines": [
+      44
+    ],
+    "source": "  try {clean();if(fault==Fault.cleanup) throw Refusal('injected cleanup failure');}",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "cleanup.dart",
+    "original_line": 52,
+    "adapted_lines": [],
+    "source": "Future<void> main() async {try{await Isolate.run(run);print('PASS cleanup 7/7 (bounded fixture only)');}catch(e,st){stderr.writeln('FAIL cleanup: $e\\n$st');exitCode=1;}}",
+    "disposition": "review entry/reporting change"
+  },
+  {
+    "file": "cleanup.dart",
+    "original_line": 57,
+    "adapted_lines": [
+      55
+    ],
+    "source": " Future<Writer> open() async {final db=sqlite3.open(path);s.configure(db);final app=p.ProbeDb(NativeDatabase.opened(db));final w=Writer(db,app,expected);await app.customSelect('SELECT 1').get();w.clean();return w;}",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "cleanup.dart",
+    "original_line": 60,
+    "adapted_lines": [
+      58
+    ],
+    "source": " void idle(){w.clean();observer.execute('UPDATE reservation SET token=token WHERE id=1');}",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "cleanup.dart",
+    "original_line": 61,
+    "adapted_lines": [
+      59
+    ],
+    "source": " Future<void> sqlFail(int id,Fault f,int code) async {try{await w.submit(id,fault:f);}on SqliteException catch(e){print('expected extended=${e.extendedResultCode}');p.check(e.extendedResultCode==code,'wrong SQLite error');return;}throw StateError('expected SQLite failure');}",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "cleanup.dart",
+    "original_line": 62,
+    "adapted_lines": [
+      60
+    ],
+    "source": " Future<void> unavailable(Future<void> f) async {try{await f;}on Refusal catch(e){p.check(e.reason=='unavailable','wrong refusal');return;}throw StateError('expected unavailable');}",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "cleanup.dart",
+    "original_line": 65,
+    "adapted_lines": [
+      63
+    ],
+    "source": " await w.submit(1);idle();p.check(count(1)==1,'commit missing');print('PASS NQ-01');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "cleanup.dart",
+    "original_line": 66,
+    "adapted_lines": [
+      64
+    ],
+    "source": " await sqlFail(2,Fault.statement,1811);idle();p.check(count(2)==0,'failed statement persisted');print('PASS NQ-02');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "cleanup.dart",
+    "original_line": 67,
+    "adapted_lines": [
+      65
+    ],
+    "source": " await sqlFail(3,Fault.deferred,787);idle();p.check(count(3)==0&&observer.select('SELECT * FROM deferred').isEmpty,'failed commit persisted');print('PASS NQ-03');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "cleanup.dart",
+    "original_line": 70,
+    "adapted_lines": [
+      68
+    ],
+    "source": " try{await failed;throw StateError('expected cleanup failure');}on Failure catch(e){final primary=e.primary;p.check(primary is SqliteException && primary.extendedResultCode==1811 && e.cleanup is Refusal && e.primaryStack.toString().isNotEmpty,'primary lost');}",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "cleanup.dart",
+    "original_line": 71,
+    "adapted_lines": [
+      69
+    ],
+    "source": " p.check(w.quarantined&&count(4)==0,'quarantine missing');print('PASS NQ-04');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "cleanup.dart",
+    "original_line": 72,
+    "adapted_lines": [
+      70
+    ],
+    "source": " await queued;p.check(w.entries==entries+1&&count(5)==0,'queued command entered');print('PASS NQ-05');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "cleanup.dart",
+    "original_line": 73,
+    "adapted_lines": [
+      71
+    ],
+    "source": " final old=w;await old.retire();w=await open();p.check(old.retired&&!identical(old,w),'replacement');w.clean();await w.submit(6);idle();p.check(count(6)==1,'replacement write');print('PASS NQ-06');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "cleanup.dart",
+    "original_line": 74,
+    "adapted_lines": [
+      72
+    ],
+    "source": " try{await w.submit(7,fault:Fault.unknown);throw StateError('expected lost acknowledgment');}on Refusal catch(e){p.check(e.reason=='acknowledgment lost','wrong outcome');}",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "cleanup.dart",
+    "original_line": 75,
+    "adapted_lines": [
+      73
+    ],
+    "source": " p.check(w.quarantined&&count(7)==1,'uncertain committed outcome');final attempts=w.entries;await unavailable(w.submit(7));p.check(w.entries==attempts&&count(7)==1,'blind replay');print('PASS NQ-07');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "coordinator.dart",
+    "original_line": 8,
+    "adapted_lines": [
+      7
+    ],
+    "source": "void check(bool b,String m)=>p.check(b,m);",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "coordinator.dart",
+    "original_line": 42,
+    "adapted_lines": [
+      41
+    ],
+    "source": "   check(grant==null,'grant leaked');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "coordinator.dart",
+    "original_line": 48,
+    "adapted_lines": [],
+    "source": "Future<void> main() async {try{await Isolate.run(run);print('PASS coordinator 13/13 (bounded fixture only)');}catch(e,st){stderr.writeln('FAIL coordinator: $e\\n$st');exitCode=1;}}",
+    "disposition": "review entry/reporting change"
+  },
+  {
+    "file": "coordinator.dart",
+    "original_line": 53,
+    "adapted_lines": [
+      51
+    ],
+    "source": " void pass(String id)=>print('PASS $id');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "coordinator.dart",
+    "original_line": 54,
+    "adapted_lines": [
+      52
+    ],
+    "source": " Future<void> reject(Future<void> Function() f,String reason) async {try{await f();}on Refusal catch(e){check(e.reason==reason,'wrong refusal ${e.reason}');return;}throw StateError('expected $reason');}",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "coordinator.dart",
+    "original_line": 55,
+    "adapted_lines": [
+      53
+    ],
+    "source": " Future<void> sqlReject(Future<void> Function() f,int code) async {try{await f();}on SqliteException catch(e){print('sqlite result=${e.resultCode} extended=${e.extendedResultCode}');check(e.extendedResultCode==code,'wrong SQLite error $e');return;}throw StateError('expected SQLite error $code');}",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "coordinator.dart",
+    "original_line": 59,
+    "adapted_lines": [
+      57
+    ],
+    "source": " await c.run((t) async {await build(t,1);await c.seal();});check(await c.scalar('SELECT count(*) AS n FROM child')==1,'child missing');pass('C2-01');pass('C2-11');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "coordinator.dart",
+    "original_line": 60,
+    "adapted_lines": [
+      58
+    ],
+    "source": " await reject(()=>c.run((t) async {await c.mutate(t,'revision','INSERT',[2,7,1]);await c.seal();}),'incomplete');check(await c.scalar('SELECT count(*) AS n FROM revision')==1,'incomplete committed');pass('C2-02');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "coordinator.dart",
+    "original_line": 61,
+    "adapted_lines": [
+      59
+    ],
+    "source": " await reject(()=>c.run((t) async {await c.mutate(t,'revision','INSERT',[2,7,1]);await sqlReject(()=>c.mutate(t,'child','INSERT',[2,2,'value'],wrong:[2,2,'wrong']),1811);check(c.poisoned&&c.grant==null,'not poisoned');pass('C2-03');}),'poisoned');check(await c.scalar('SELECT count(*) AS n FROM revision')==1,'caught failure committed');pass('C2-04');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "coordinator.dart",
+    "original_line": 62,
+    "adapted_lines": [
+      60
+    ],
+    "source": " await reject(()=>c.run((t) async {await c.mutate(t,'revision','INSERT',[2,7,1],count:2); }),'count');pass('C2-05');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "coordinator.dart",
+    "original_line": 63,
+    "adapted_lines": [
+      61
+    ],
+    "source": " await reject(()=>c.run((t) async {await build(t,2);await c.seal();await c.mutate(t,'child','INSERT',[3,2,'late']);}),'state');pass('C2-06');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "coordinator.dart",
+    "original_line": 64,
+    "adapted_lines": [
+      62
+    ],
+    "source": " await sqlReject(()=>c.run((t) async {await build(t,2);await app.customStatement('INSERT INTO deferred VALUES(1,999)');await c.seal();}),787);check(await c.scalar('SELECT count(*) AS n FROM deferred')==0,'deferred leaked');check(await c.scalar('SELECT count(*) AS n FROM revision')==1,'commit failure leaked');other.execute('UPDATE reservation SET token=token');pass('C2-07');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "coordinator.dart",
+    "original_line": 65,
+    "adapted_lines": [
+      63
+    ],
+    "source": " await c.run((t) async {db.execute('PRAGMA trusted_schema=ON');try{await sqlReject(()=>app.customStatement(\"INSERT INTO revision VALUES(9,7,0)\"),1811);}finally{db.execute('PRAGMA trusted_schema=OFF');}await c.seal();});pass('C2-08');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "coordinator.dart",
+    "original_line": 66,
+    "adapted_lines": [
+      64
+    ],
+    "source": " await reject(()=>c.run((t) async {await c.mutate(t,'child','DELETE',[1,1,'value']);await c.mutate(t,'revision','DELETE',[1,7,1]);await c.mutate(t,'revision','INSERT',[1,7,0]);}),'reuse');pass('C2-09');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "coordinator.dart",
+    "original_line": 67,
+    "adapted_lines": [
+      65
+    ],
+    "source": " await reject(()=>c.run((t) async {await c.mutate(Object(),'revision','INSERT',[2,7,0]);}),'state');pass('C2-10');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "coordinator.dart",
+    "original_line": 68,
+    "adapted_lines": [
+      66
+    ],
+    "source": " final before=c.calls;await sqlReject(()=>c.run((t) async {throw StateError('body reached');},between:(){other.execute('UPDATE reservation SET token=token+1');}),517);check(c.calls==before,'callback on stale attempt');pass('C2-12');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "coordinator.dart",
+    "original_line": 69,
+    "adapted_lines": [
+      67
+    ],
+    "source": " other.execute('DELETE FROM reservation');await reject(()=>c.run((t) async {throw StateError('body reached');}),'reservation');check(c.calls==before,'callback on missing row');other.execute('INSERT INTO reservation VALUES(1,0)');pass('C2-13');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "coordinator.dart",
+    "original_line": 70,
+    "adapted_lines": [
+      68
+    ],
+    "source": " check(c.attempt==null&&c.grant==null&&!c.quarantined,'cleanup');check(await c.scalar('SELECT count(*) AS n FROM revision')==1,'final revision count');check(await c.scalar('SELECT count(*) AS n FROM child')==1,'final child count');check(db.select('PRAGMA trusted_schema').single.values.single==0,'trust');await c.run((t) async {await build(t,3);await c.seal();});",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "probe.dart",
+    "original_line": 8,
+    "adapted_lines": [
+      7
+    ],
+    "source": "void check(bool ok, String message) { if (!ok) throw StateError(message); }",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "probe.dart",
+    "original_line": 9,
+    "adapted_lines": [
+      8
+    ],
+    "source": "void denied(void Function() f, String expected) {",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "probe.dart",
+    "original_line": 11,
+    "adapted_lines": [
+      10
+    ],
+    "source": "    check(e.toString().toLowerCase().contains(expected.toLowerCase()), 'Unexpected rejection: $e'); return;",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "probe.dart",
+    "original_line": 39,
+    "adapted_lines": [
+      38
+    ],
+    "source": "    check(_grant == null,'nested grant');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "probe.dart",
+    "original_line": 47,
+    "adapted_lines": [],
+    "source": "  try { await Isolate.run(() => run(mode)); print('PASS $mode (bounded fixture only)'); }",
+    "disposition": "review entry/reporting change"
+  },
+  {
+    "file": "probe.dart",
+    "original_line": 61,
+    "adapted_lines": [
+      55
+    ],
+    "source": "      denied(()=>f.insert(r),'denied');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "probe.dart",
+    "original_line": 62,
+    "adapted_lines": [
+      56
+    ],
+    "source": "      f.register(true); denied(()=>f.authorized(r),'unsafe use');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "probe.dart",
+    "original_line": 63,
+    "adapted_lines": [
+      57
+    ],
+    "source": "      f.register(false); db.execute('PRAGMA trusted_schema=OFF'); denied(()=>f.authorized(r),'unsafe use');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "probe.dart",
+    "original_line": 66,
+    "adapted_lines": [
+      60
+    ],
+    "source": "      check(db.select('SELECT n FROM c ORDER BY n').first['n']==-9223372036854775807-1,'int64');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "probe.dart",
+    "original_line": 67,
+    "adapted_lines": [
+      61
+    ],
+    "source": "      denied(()=>f.insert(row(3,0)),'denied');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "probe.dart",
+    "original_line": 68,
+    "adapted_lines": [
+      62
+    ],
+    "source": "      denied(()=>db.execute('UPDATE c SET n=0'),'denied');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "probe.dart",
+    "original_line": 69,
+    "adapted_lines": [
+      63
+    ],
+    "source": "      denied(()=>db.execute('DELETE FROM c'),'denied');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "probe.dart",
+    "original_line": 71,
+    "adapted_lines": [
+      65
+    ],
+    "source": "      try { denied(()=>other.execute('INSERT INTO c VALUES(?,?,?,?,?,?)',row(3,0)),'no such function'); } finally {other.dispose();}",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "probe.dart",
+    "original_line": 73,
+    "adapted_lines": [
+      67
+    ],
+    "source": "      try { db.execute('INSERT INTO deferred_child VALUES(1,999)'); denied(()=>db.execute('COMMIT'),'foreign key'); } finally {db.execute('ROLLBACK');}",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "probe.dart",
+    "original_line": 74,
+    "adapted_lines": [
+      68
+    ],
+    "source": "      check(db.select('SELECT count(*) AS n FROM deferred_child').single['n']==0,'rollback');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "probe.dart",
+    "original_line": 86,
+    "adapted_lines": [
+      80
+    ],
+    "source": "          check((await app.customSelect('SELECT count(*) AS n FROM c').getSingle()).read<int>('n')==1,'same handle');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "reactive.dart",
+    "original_line": 35,
+    "adapted_lines": [
+      34
+    ],
+    "source": "  Future<void> waitFor(String value) async {final end=DateTime.now().add(const Duration(seconds:5));while(!values.contains(value)&&DateTime.now().isBefore(end)){await Future<void>.delayed(const Duration(milliseconds:10));}p.check(values.contains(value)&&errors.isEmpty,'missing emission $value: $values $errors');}",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "reactive.dart",
+    "original_line": 36,
+    "adapted_lines": [
+      35
+    ],
+    "source": "  Future<void> quiet() async {await Future<void>.delayed(const Duration(milliseconds:150));p.check(errors.isEmpty,'stream errors');}",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "reactive.dart",
+    "original_line": 37,
+    "adapted_lines": [
+      36
+    ],
+    "source": "  void only(Set<String> allowed){p.check(errors.isEmpty&&values.every(allowed.contains),'unexpected emissions $values');}",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "reactive.dart",
+    "original_line": 44,
+    "adapted_lines": [
+      43
+    ],
+    "source": "  void clean(){p.check(db.autocommit&&grant==null,'not clean');s.verify(db,expected);}",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "reactive.dart",
+    "original_line": 48,
+    "adapted_lines": [
+      47
+    ],
+    "source": "    try {await app.customInsert('INSERT INTO ${table.actualTableName} VALUES(?,?,?)',variables:row.map((v)=>v is int?Variable<int>(v):Variable<String>(v as String)).toList(),updates:{table});p.check(db.updatedRows==1,'affected');}",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "reactive.dart",
+    "original_line": 54,
+    "adapted_lines": [
+      53
+    ],
+    "source": "      await app.customStatement('UPDATE reservation SET token=token WHERE id=1');p.check(db.updatedRows==1,'reservation');s.verify(db,expected);",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "reactive.dart",
+    "original_line": 55,
+    "adapted_lines": [
+      54
+    ],
+    "source": "      final old=db.select('SELECT revision,value FROM receipt WHERE operation=?',[id]);if(old.isNotEmpty){p.check(old.single['revision']==id&&old.single['value']=='value','changed');return;}",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "reactive.dart",
+    "original_line": 56,
+    "adapted_lines": [
+      55
+    ],
+    "source": "      await insert(app.revision,[id,7,1]);if(gate!=null)await gate.pause();cancel?.check();",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "reactive.dart",
+    "original_line": 59,
+    "adapted_lines": [
+      58
+    ],
+    "source": "      p.check(db.select('SELECT * FROM child WHERE revision=? AND value=?',[id,'value']).length==1,'graph');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "reactive.dart",
+    "original_line": 61,
+    "adapted_lines": [
+      60
+    ],
+    "source": "    });}finally{clean();}",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "reactive.dart",
+    "original_line": 64,
+    "adapted_lines": [],
+    "source": "Future<void> main() async {try{await Isolate.run(run).timeout(const Duration(seconds:60));print('PASS reactive 8/8 (bounded fixture only)');}catch(e,st){stderr.writeln('FAIL reactive: $e\\n$st');exitCode=1;}}",
+    "disposition": "review entry/reporting change"
+  },
+  {
+    "file": "reactive.dart",
+    "original_line": 68,
+    "adapted_lines": [
+      66
+    ],
+    "source": " Future<Writer> open() async {final db=sql.sqlite3.open(path);s.configure(db);final app=ReactiveDb(NativeDatabase.opened(db));final w=Writer(db,app,expected);await app.customSelect('SELECT 1').get();w.clean();return w;}",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "reactive.dart",
+    "original_line": 73,
+    "adapted_lines": [
+      71
+    ],
+    "source": " rec=Recorder(w.watch());await rec.waitFor('0/0/0');rec.only({'0/0/0'});print('PASS RC-01');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "reactive.dart",
+    "original_line": 75,
+    "adapted_lines": [
+      73
+    ],
+    "source": " try{await rec.quiet();rec.only({'0/0/0'});p.check(persisted()=='0/0/0','partial persisted');}finally{gate.release.complete();}",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "reactive.dart",
+    "original_line": 76,
+    "adapted_lines": [
+      74
+    ],
+    "source": " await f;await rec.waitFor('1/1/1');rec.only({'0/0/0','1/1/1'});p.check(persisted()=='1/1/1','commit');print('PASS RC-02');print('PASS RC-03');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "reactive.dart",
+    "original_line": 77,
+    "adapted_lines": [
+      75
+    ],
+    "source": " final cancel=c.Cancel(), rollback=c.Gate();final failed=w.build(2,gate:rollback,cancel:cancel).then<void>((_)=>throw StateError('expected cancellation'),onError:(Object e){p.check(e is c.Refusal&&e.reason=='cancelled','wrong cancellation $e');});await rollback.entered.future.timeout(const Duration(seconds:5));cancel.request();rollback.release.complete();await failed;await rec.quiet();rec.only({'0/0/0','1/1/1'});p.check(persisted()=='1/1/1','rollback');print('PASS RC-04');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "reactive.dart",
+    "original_line": 78,
+    "adapted_lines": [
+      76
+    ],
+    "source": " try{await w.build(3,deferred:true);throw StateError('expected FK failure');}on sql.SqliteException catch(e){p.check(e.extendedResultCode==787,'wrong FK $e');}await rec.quiet();rec.only({'0/0/0','1/1/1'});p.check(persisted()=='1/1/1','failed commit');print('PASS RC-05');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "reactive.dart",
+    "original_line": 79,
+    "adapted_lines": [
+      77
+    ],
+    "source": " await w.build(1);await rec.quiet();rec.only({'0/0/0','1/1/1'});p.check(persisted()=='1/1/1','retry');print('PASS RC-06');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "reactive.dart",
+    "original_line": 80,
+    "adapted_lines": [
+      78
+    ],
+    "source": " raw=Recorder(w.app.customSelect('SELECT token FROM reservation WHERE id=1',readsFrom:{w.app.reservation}).watchSingle().map((r)=>r.read<int>('token').toString()));await raw.waitFor('0');w.db.execute('UPDATE reservation SET token=1 WHERE id=1');await raw.quiet();raw.only({'0'});p.check(observer.select('SELECT token FROM reservation').single['token']==1,'raw write');w.app.notifyUpdates({TableUpdate('reservation')});await raw.waitFor('1');raw.only({'0','1'});print('PASS RC-07');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "reactive.dart",
+    "original_line": 81,
+    "adapted_lines": [
+      79
+    ],
+    "source": " await raw.close();raw=null;await rec.close();rec=null;await w.app.close();w=await open();rec=Recorder(w.watch());await rec.waitFor('1/1/1');await w.build(4);await rec.waitFor('2/2/2');rec.only({'1/1/1','2/2/2'});p.check(persisted()=='2/2/2','replacement');print('PASS RC-08');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "reservation.dart",
+    "original_line": 15,
+    "adapted_lines": [
+      14
+    ],
+    "source": "void check(bool ok,String why) => p.check(ok,why);",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "reservation.dart",
+    "original_line": 17,
+    "adapted_lines": [],
+    "source": "  try { await Isolate.run(run); print('PASS reservation 7/7 (bounded fixture only)'); }",
+    "disposition": "review entry/reporting change"
+  },
+  {
+    "file": "reservation.dart",
+    "original_line": 37,
+    "adapted_lines": [
+      32
+    ],
+    "source": "  void pass(String id) { check(passed.add(id),'duplicate'); print('PASS $id'); }",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "reservation.dart",
+    "original_line": 44,
+    "adapted_lines": [
+      39
+    ],
+    "source": "  Future<void> clean() async {",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "reservation.dart",
+    "original_line": 45,
+    "adapted_lines": [
+      40
+    ],
+    "source": "    check(calls==0,'authorization unexpectedly used');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "reservation.dart",
+    "original_line": 46,
+    "adapted_lines": [
+      41
+    ],
+    "source": "    check(await scalar('PRAGMA trusted_schema','trusted_schema')==0,'trust not reset');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "reservation.dart",
+    "original_line": 47,
+    "adapted_lines": [
+      42
+    ],
+    "source": "    check(await scalar('SELECT count(*) AS n FROM audit','n')==0,'audit mutated');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "reservation.dart",
+    "original_line": 56,
+    "adapted_lines": [
+      51
+    ],
+    "source": "      check(await scalar('SELECT changes() AS n','n')==1,'reservation count');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "reservation.dart",
+    "original_line": 63,
+    "adapted_lines": [
+      58
+    ],
+    "source": "    try { await attempt(); } on s.Rejected catch(e) { check(e.reason=='schema','wrong rejection'); return; }",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "reservation.dart",
+    "original_line": 70,
+    "adapted_lines": [
+      65
+    ],
+    "source": "    await attempt(); check(verifications==2 && reservationCalls==1,'ordering'); pass('R2-01');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "reservation.dart",
+    "original_line": 73,
+    "adapted_lines": [
+      68
+    ],
+    "source": "    await schemaRejected(); check(reservationCalls==before,'reservation attempted before verification'); await clean(); pass('R2-02');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "reservation.dart",
+    "original_line": 82,
+    "adapted_lines": [
+      77
+    ],
+    "source": "      check(ddlCommitted && e.extendedResultCode==517,'expected SQLITE_BUSY_SNAPSHOT (517)');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "reservation.dart",
+    "original_line": 85,
+    "adapted_lines": [
+      80
+    ],
+    "source": "    check(ddlCommitted,'competing DDL did not commit'); pass('R2-03');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "reservation.dart",
+    "original_line": 86,
+    "adapted_lines": [
+      81
+    ],
+    "source": "    check(staleRejected,'stale snapshot upgraded'); pass('R2-04');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "reservation.dart",
+    "original_line": 87,
+    "adapted_lines": [
+      82
+    ],
+    "source": "    await clean(); check(reservationCalls==before+1,'upgrade not attempted');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "reservation.dart",
+    "original_line": 90,
+    "adapted_lines": [
+      85
+    ],
+    "source": "    pass('R2-05');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "reservation.dart",
+    "original_line": 92,
+    "adapted_lines": [
+      87
+    ],
+    "source": "    await schemaRejected(); check(attempts==a+1 && reservationCalls==r && verifications==v,'fresh attempt did not reject changed schema');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "reservation.dart",
+    "original_line": 95,
+    "adapted_lines": [
+      90
+    ],
+    "source": "      try { other.execute(hostile); } on SqliteException catch(e) { check(e.resultCode==5,'expected SQLITE_BUSY: $e'); return; }",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "reservation.dart",
+    "original_line": 98,
+    "adapted_lines": [
+      93
+    ],
+    "source": "    pass('R2-06');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "reservation.dart",
+    "original_line": 99,
+    "adapted_lines": [
+      94
+    ],
+    "source": "    check(attempts==a+2 && verifications==v+2 && reservationCalls==r+1,'fresh verification missing');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "reservation.dart",
+    "original_line": 100,
+    "adapted_lines": [
+      95
+    ],
+    "source": "    await clean(); other.execute(hostile); other.execute('DROP TRIGGER hostile'); pass('R2-07');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "reservation.dart",
+    "original_line": 101,
+    "adapted_lines": [
+      96
+    ],
+    "source": "    check(passed.length==7,'missing probes');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "security.dart",
+    "original_line": 12,
+    "adapted_lines": [
+      12
+    ],
+    "source": "void require(bool b, String why) { if (!b) throw StateError(why); }",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "security.dart",
+    "original_line": 14,
+    "adapted_lines": [
+      14
+    ],
+    "source": "void reject(void Function() f, String reason) {",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "security.dart",
+    "original_line": 15,
+    "adapted_lines": [
+      15
+    ],
+    "source": "  try { f(); } on Rejected catch(e) { require(e.reason == reason, 'wrong rejection: ${e.reason}'); return; }",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "security.dart",
+    "original_line": 53,
+    "adapted_lines": [
+      53
+    ],
+    "source": "  void probe(String id, void Function(Database,Boundary) test) {",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "security.dart",
+    "original_line": 62,
+    "adapted_lines": [
+      62
+    ],
+    "source": "      print('PASS $id'); passed++;",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "security.dart",
+    "original_line": 65,
+    "adapted_lines": [
+      65
+    ],
+    "source": "  void tamper(String id,String sql) => probe(id,(db,b){db.execute(sql);reject(()=>b.dispatch({'kind':'add','name':'x'}),'schema');require(db.select('SELECT count(*) AS n FROM items').single['n']==0,'unexpected mutation');});",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "security.dart",
+    "original_line": 67,
+    "adapted_lines": [
+      67
+    ],
+    "source": "    probe('S2-01',(db,b){b.dispatch({'kind':'add','name':'ok'});require(db.select('SELECT name FROM items').single['name']=='ok','insert');});",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "security.dart",
+    "original_line": 68,
+    "adapted_lines": [
+      68
+    ],
+    "source": "    tamper('S2-02','DROP TRIGGER protect');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "security.dart",
+    "original_line": 69,
+    "adapted_lines": [
+      69
+    ],
+    "source": "    tamper('S2-03','DROP TRIGGER protect; CREATE TRIGGER protect BEFORE DELETE ON items BEGIN SELECT 1; END');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "security.dart",
+    "original_line": 70,
+    "adapted_lines": [
+      70
+    ],
+    "source": "    tamper('S2-04','CREATE TRIGGER extra AFTER INSERT ON items BEGIN SELECT 1; END');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "security.dart",
+    "original_line": 71,
+    "adapted_lines": [
+      71
+    ],
+    "source": "    tamper('S2-05','CREATE VIEW extra AS SELECT * FROM items');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "security.dart",
+    "original_line": 72,
+    "adapted_lines": [
+      72
+    ],
+    "source": "    tamper('S2-06','ALTER TABLE items ADD COLUMN extra TEXT');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "security.dart",
+    "original_line": 73,
+    "adapted_lines": [
+      73
+    ],
+    "source": "    tamper('S2-07',\"DROP TRIGGER protect; UPDATE metadata SET fingerprint='expected'\");",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "security.dart",
+    "original_line": 74,
+    "adapted_lines": [
+      74
+    ],
+    "source": "    probe('S2-08',(db,b){db.execute('PRAGMA recursive_triggers=OFF');reject(()=>b.dispatch({'kind':'add','name':'x'}),'configuration');});",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "security.dart",
+    "original_line": 75,
+    "adapted_lines": [
+      75
+    ],
+    "source": "    probe('S2-09',(db,b){reject(()=>b.dispatch({'kind':'sql','sql':'DROP TABLE items'}),'command');verify(db,expected);});",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "security.dart",
+    "original_line": 76,
+    "adapted_lines": [
+      76
+    ],
+    "source": "    probe('S2-10',(db,b){const payload=\"x'); DROP TABLE items; --\";b.dispatch({'kind':'add','name':payload});require(db.select('SELECT name FROM items').single['name']==payload,'payload changed');verify(db,expected);});",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "security.dart",
+    "original_line": 77,
+    "adapted_lines": [
+      77
+    ],
+    "source": "    probe('S2-11',(db,b){db.execute('CREATE TEMP TABLE items(id INTEGER,name TEXT)');reject(()=>b.dispatch({'kind':'add','name':'x'}),'temp');});",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "security.dart",
+    "original_line": 78,
+    "adapted_lines": [
+      78
+    ],
+    "source": "    probe('S2-12',(db,b){db.execute(\"ATTACH DATABASE ':memory:' AS extra\");reject(()=>b.dispatch({'kind':'add','name':'x'}),'attachment');});",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "security.dart",
+    "original_line": 79,
+    "adapted_lines": [
+      79
+    ],
+    "source": "    probe('S2-13',(db,b){b.dispatch({'kind':'add','name':'x'});require(db.select('PRAGMA trusted_schema').single.values.single==0,'trust not reset');db.execute('PRAGMA trusted_schema=ON');try {db.execute(\"UPDATE items SET name='bad'\");throw StateError('guard bypass');} on SqliteException catch(e){require(e.toString().contains('denied'),'wrong error');} finally {db.execute('PRAGMA trusted_schema=OFF');}});",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "security.dart",
+    "original_line": 80,
+    "adapted_lines": [
+      80
+    ],
+    "source": "    print('PASS security $passed/13 (bounded fixture only)');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "transaction.dart",
+    "original_line": 16,
+    "adapted_lines": [
+      15
+    ],
+    "source": "void check(bool ok, String why) => p.check(ok,why);",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "transaction.dart",
+    "original_line": 17,
+    "adapted_lines": [
+      16
+    ],
+    "source": "Future<void> rejects(Future<void> Function() f, String text) async {",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "transaction.dart",
+    "original_line": 18,
+    "adapted_lines": [
+      17
+    ],
+    "source": "  try { await f(); } catch(e) { check(e.toString().toLowerCase().contains(text), 'wrong failure: $e'); return; }",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "transaction.dart",
+    "original_line": 32,
+    "adapted_lines": [],
+    "source": "  try { await Isolate.run(run); print('PASS transaction 13/13 (bounded fixture only)'); }",
+    "disposition": "review entry/reporting change"
+  },
+  {
+    "file": "transaction.dart",
+    "original_line": 52,
+    "adapted_lines": [
+      47
+    ],
+    "source": "  void pass(String id) { check(passed.add(id),'duplicate probe'); print('PASS $id'); }",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "transaction.dart",
+    "original_line": 60,
+    "adapted_lines": [
+      55
+    ],
+    "source": "    check(await scalar('SELECT changes() AS n','n')==1,'reservation row missing');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "transaction.dart",
+    "original_line": 63,
+    "adapted_lines": [
+      58
+    ],
+    "source": "    try { other.execute(sql); } on SqliteException catch(e) { check(e.resultCode==5,'expected SQLITE_BUSY: $e'); return; }",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "transaction.dart",
+    "original_line": 67,
+    "adapted_lines": [
+      62
+    ],
+    "source": "    check(grant==null,'nested grant');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "transaction.dart",
+    "original_line": 75,
+    "adapted_lines": [
+      70
+    ],
+    "source": "  Future<void> clean() async {",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "transaction.dart",
+    "original_line": 76,
+    "adapted_lines": [
+      71
+    ],
+    "source": "    check(grant==null,'stale grant');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "transaction.dart",
+    "original_line": 77,
+    "adapted_lines": [
+      72
+    ],
+    "source": "    check(await scalar('PRAGMA trusted_schema','trusted_schema')==0,'stale trust');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "transaction.dart",
+    "original_line": 89,
+    "adapted_lines": [
+      84
+    ],
+    "source": "        busy('UPDATE reservation SET token=token WHERE id=1'); pass('T2-02');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "transaction.dart",
+    "original_line": 91,
+    "adapted_lines": [
+      86
+    ],
+    "source": "        check(await scalar('SELECT count(*) AS n FROM items','n')==0,'eligibility'); pass('T2-03');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "transaction.dart",
+    "original_line": 92,
+    "adapted_lines": [
+      87
+    ],
+    "source": "        busy('CREATE TABLE intruder(x INTEGER)'); pass('T2-10');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "transaction.dart",
+    "original_line": 93,
+    "adapted_lines": [
+      88
+    ],
+    "source": "        await rejects(()=>dispatcher.submit(() async {}),'nested command'); pass('T2-05');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "transaction.dart",
+    "original_line": 97,
+    "adapted_lines": [
+      92
+    ],
+    "source": "        check(calls==before+1,'callback count'); pass('T2-11');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "transaction.dart",
+    "original_line": 98,
+    "adapted_lines": [
+      93
+    ],
+    "source": "        await clean(); pass('T2-07');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "transaction.dart",
+    "original_line": 99,
+    "adapted_lines": [
+      94
+    ],
+    "source": "        check(await scalar('SELECT count(*) AS n FROM items','n')==1 && grant==null,'postcondition'); pass('T2-08');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "transaction.dart",
+    "original_line": 101,
+    "adapted_lines": [
+      96
+    ],
+    "source": "      await clean(); pass('T2-09'); events.add('first-end');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "transaction.dart",
+    "original_line": 105,
+    "adapted_lines": [
+      100
+    ],
+    "source": "    final second=dispatcher.submit(() async { events.add('ordinary'); await clean(); check(await scalar('SELECT count(*) AS n FROM items','n')==1,'committed visibility'); });",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "transaction.dart",
+    "original_line": 106,
+    "adapted_lines": [
+      101
+    ],
+    "source": "    try { await Future<void>.delayed(Duration.zero); check(!events.contains('ordinary'),'interleaving'); pass('T2-04'); }",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "transaction.dart",
+    "original_line": 109,
+    "adapted_lines": [
+      104
+    ],
+    "source": "    check(events.join(',')=='first-start,first-end,ordinary','serialization'); pass('T2-01');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "transaction.dart",
+    "original_line": 111,
+    "adapted_lines": [
+      106,
+      110
+    ],
+    "source": "    await rejects(()=>dispatcher.submit(()=>app.transaction(() async {",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "transaction.dart",
+    "original_line": 113,
+    "adapted_lines": [
+      108
+    ],
+    "source": "    })),'denied'); pass('T2-06');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "transaction.dart",
+    "original_line": 114,
+    "adapted_lines": [
+      109
+    ],
+    "source": "    await clean(); check(await scalar('SELECT count(*) AS n FROM items','n')==1,'failed insert persisted'); pass('T2-12');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "transaction.dart",
+    "original_line": 115,
+    "adapted_lines": [
+      106,
+      110
+    ],
+    "source": "    await rejects(()=>dispatcher.submit(()=>app.transaction(() async {",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "transaction.dart",
+    "original_line": 120,
+    "adapted_lines": [
+      115
+    ],
+    "source": "    await clean(); check(await scalar('SELECT count(*) AS n FROM items','n')==1,'unauthorized insert persisted'); pass('T2-13');",
+    "disposition": "unchanged line"
+  },
+  {
+    "file": "transaction.dart",
+    "original_line": 121,
+    "adapted_lines": [
+      116
+    ],
+    "source": "    check(passed.length==13,'missing probes');",
+    "disposition": "unchanged line"
+  }
+]
