@@ -30,7 +30,7 @@ jobs:
         run: |
           set -euo pipefail
           {
-            sudo xcode-select -s /Applications/Xcode_26.5.app/Contents/Developer
+            sudo xcode-select -s /Applications/Xcode_27.1.app/Contents/Developer
             git clone --depth 1 --branch 3.50.3 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
             echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
             "$RUNNER_TEMP/flutter/bin/flutter" precache --ios
